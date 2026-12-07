@@ -1,4 +1,4 @@
-# SO-ARM101
+# SO-ARM101 – POC Maschinenbeschickung
 
 A stand-alone robot cell built from two SO-ARM101 arms, two cameras and a
 learned policy. An operator picks a task on an iPad ("put the part in the
@@ -34,7 +34,8 @@ Nothing in this repository has moved a real part autonomously so far.
 | Follower servos | 6 × ST3215, 12 V |
 | Leader servos | 6 × ST3215 Servo (SE): encoder only, no drive |
 | Servo boards | 2 × Waveshare Bus Servo Adapter (A) |
-| Cameras | 2 × USB (UVC), 640 × 480 at 30 fps: `wrist` on the gripper, `front` looking at the table |
+| Table camera (`front`) | Logitech C920 HD Pro, 78° field of view, run at 640 × 480, 30 fps |
+| Gripper camera (`wrist`) | USB (UVC) camera module, run at 640 × 480, 30 fps |
 | Cell computer | Mac mini (M4, 16 GB) |
 | Development | MacBook Pro (M4, 32 GB) |
 | Operator panel | iPad, in the browser |
@@ -48,6 +49,10 @@ Notes from the build:
   the follower follows. Hold the leader for as long as teleoperation runs.
 - Put the cameras and the servo boards on separate USB hubs. Sharing one hub
   made the leader board fail to open.
+- Switch off autofocus, auto exposure and auto white balance on the table
+  camera (Logi Options+ or Logi Tune) and mount it rigidly. A camera that
+  refocuses or changes brightness while the arm moves makes every recording
+  look different.
 
 ## Software
 
@@ -59,6 +64,9 @@ Notes from the build:
 ### Setup
 
 ```bash
+git clone https://github.com/Dome86/LeRobot_SO-101
+cd LeRobot_SO-101
+
 # Miniforge (arm64), then:
 conda create -y -n lerobot python=3.12
 source ~/miniforge3/bin/activate lerobot
@@ -196,6 +204,79 @@ README.md
 - [ ] Automatic success check and part-present detection
 - [ ] Move to the Mac mini, autostart after power-on
 
+## Ideas beyond the roadmap
+
+Things that could be tried once the basic loop works. None of this is started,
+and not all of it will be done.
+
+### Making the cell more reliable
+
+- **Camera-based success check.** A small classifier or plain image
+  processing on the `front` camera that decides "part is in the box" after
+  every run, so automatic mode no longer needs a human rating.
+- **Part-present detection.** Only start a run when a part is actually lying
+  in the pick area, and stop cleanly when the supply is empty.
+- **Grasp detection from the servo.** Read load or current of the gripper
+  servo to tell a closed-on-part grip from a closed-on-nothing grip, without
+  an extra sensor.
+- **Retry and defined stop.** Try again after a miss, stop with a clear
+  message after a set number of misses in a row.
+- **Learning from failures.** When the policy fails, take over with the
+  leader arm, record the correction, and retrain on these cases.
+- **Varied training data.** Record deliberately with different part
+  positions, part orientations and lighting, and measure what each adds.
+
+### Comparing approaches
+
+- **Other policy types.** Train Diffusion Policy and SmolVLA on the same
+  dataset and compare them with ACT on success rate and cycle time.
+- **Classic baseline.** A hand-programmed pick and place with fixed positions
+  or simple vision, as a reference for what a learned policy has to beat.
+- **Hybrid.** Let the policy do the grasp, and do transport, placing and
+  checking with fixed, verifiable motions.
+- **Reinforcement learning on the real arm.** Start from the demonstrations
+  and improve with human interventions (HIL-SERL in LeRobot).
+- **How much data is enough.** Train on 10, 25 and 50 demonstrations and plot
+  success rate against dataset size.
+
+### More capable tasks
+
+- **Several tasks in one policy,** selected in the app by a task instruction.
+- **Recurring flat parts** instead of a ball, for example stamped sheet-metal
+  parts, including placing them onto a pallet in a pattern.
+- **Sorting** good and bad parts into two boxes.
+- **Two follower arms** for handing over or holding and placing.
+- **Depth or a third camera** if two views turn out to be too little.
+
+### Tooling and infrastructure
+
+- **Simulation.** A MuJoCo model of the cell to test policies and app logic
+  without wearing out servos, and to try sim-to-real transfer.
+- **Cloud training** on Hugging Face Jobs, with the Mac only recording and
+  running the policy.
+- **Policy on a second machine.** Run inference on a stronger computer and
+  keep the cell computer small.
+- **Run video archive.** Save a short clip of every run next to its result,
+  to look at failures afterwards.
+- **Dataset and policy on the Hugging Face Hub,** so results can be
+  reproduced and shared.
+
+### Operator app
+
+- Live camera feed with a switch between `front` and `wrist`
+- Cycle time, parts per hour and time since the last failure as key figures
+- Task editor in the app instead of editing `tasks.json`
+- Access protection and a separate maintenance view
+- Recording new demonstrations directly from the app
+
+### Safety and the step to industrial hardware
+
+- Hardware stop switch in the follower's power supply
+- Detecting a hand in the working area with the table camera and pausing
+- Writing down what transfers to an industrial arm and what does not:
+  data collection, checks, operator concept, and the reliability figures
+  that would be needed there
+
 ## Safety
 
 - The stop button in the app is a software stop, not an emergency stop. A
@@ -211,6 +292,7 @@ README.md
 - Arm design: [TheRobotStudio SO-ARM100](https://github.com/TheRobotStudio/SO-ARM100)
 - Software: [Hugging Face LeRobot](https://github.com/huggingface/lerobot),
   see the [SO-101 guide](https://huggingface.co/docs/lerobot/so101)
+- Kit documentation: [Waveshare SO-ARM100/101 wiki](https://www.waveshare.com/wiki/SO-ARM100/101)
 
 ## License
 
