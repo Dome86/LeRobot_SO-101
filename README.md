@@ -184,8 +184,7 @@ pip install -r requirements.txt
 
 `ROBOT_MODE=demo` (default) simulates the arm. `ROBOT_MODE=lerobot` is the
 placeholder for the real arm and is not implemented yet. Tasks are defined in
-`app/tasks.json`. The interface itself is in German; details are in
-[`app/README.md`](app/README.md).
+`app/tasks.json`. Details are in [`app/README.md`](app/README.md).
 
 ## Repository layout
 

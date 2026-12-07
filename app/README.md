@@ -1,13 +1,12 @@
-# POC Maschinenbeschickung – Bedien-App (Demo-Modus)
+# POC Maschinenbeschickung – operator app (demo mode)
 
-Bedienoberfläche für den SO-ARM101, bedient vom iPad. In dieser Stufe
-läuft ein **simulierter Arm**. Der echte Arm und das KI-Modell werden
-später in `controllers.py` angebunden; die Oberfläche bleibt dabei
-unverändert.
+Operator interface for the SO-ARM101, used from an iPad. At this stage it
+drives a **simulated arm**. The real arm and the trained policy will be
+connected later in `controllers.py`; the interface stays the same.
 
-## Starten
+## Start
 
-Einmalig, in der LeRobot-Umgebung:
+Once, in the LeRobot environment:
 
 ```bash
 source ~/miniforge3/bin/activate lerobot
@@ -15,7 +14,7 @@ cd app
 pip install -r requirements.txt
 ```
 
-Jedes Mal:
+Every time:
 
 ```bash
 source ~/miniforge3/bin/activate lerobot
@@ -23,109 +22,105 @@ cd app
 ./start.sh
 ```
 
-Beim ersten Start fragt macOS, ob eingehende Netzwerkverbindungen
-erlaubt sind. Mit „Erlauben" bestätigen, sonst erreicht das iPad die
-App nicht.
+On first start macOS asks whether incoming network connections are allowed.
+Confirm with "Allow", otherwise the iPad cannot reach the app.
 
-## Öffnen
+## Open
 
-- **Am Mac:** <http://localhost:8000>
-- **Am iPad** (gleiches WLAN): `http://NAME.local:8000` oder
-  `http://IP-ADRESSE:8000`. Name: `scutil --get LocalHostName`,
-  Adresse: `ipconfig getifaddr en0`.
-- **Als App auf dem iPad:** in Safari „Teilen" → „Zum Home-Bildschirm".
+- **On the Mac:** <http://localhost:8000>
+- **On the iPad** (same Wi-Fi): `http://NAME.local:8000` or
+  `http://IP-ADDRESS:8000`. Name: `scutil --get LocalHostName`,
+  address: `ipconfig getifaddr en0`.
+- **As an app on the iPad:** in Safari, "Share" → "Add to Home Screen".
 
-## Auf eine neue Version aktualisieren
+## Update to a new version
 
 ```bash
 git pull
 ```
 
-Danach den Steuerdienst neu starten (`Ctrl + C`, dann `./start.sh`).
-Das Protokoll in `data/` und ein eigenes Logo sind nicht Teil des
-Repositories und bleiben dabei erhalten.
+Then restart the control service (`Ctrl + C`, then `./start.sh`). The run
+log in `data/` and a local logo are not part of the repository and are kept.
 
-## Eigenes Logo
+## Your own logo
 
-Oben rechts erscheint ein Logo, wenn in `static/` eine Datei
-`logo.svg`, `logo.webp`, `logo.png` oder `logo.jpg` liegt. Ohne Datei
-bleibt die Stelle leer. Logo-Dateien werden nicht ins Repository
-übernommen.
+A logo appears in the top right corner if `static/` contains a file named
+`logo.svg`, `logo.webp`, `logo.png` or `logo.jpg`. Without a file the spot
+stays empty. Logo files are never committed.
 
-## Bereiche
+## Sections
 
-### Bedienen
+### Operate
 
-1. Aufgabe antippen und Betriebsart wählen.
-2. **Einzellauf:** Der Arm führt die Aufgabe einmal aus. Danach fragt
-   die App, ob das Teil abgelegt wurde. Die Antwort landet im Protokoll.
-3. **Automatik:** Der Arm legt Teil für Teil ab. Nach jedem Lauf
-   entscheidet eine automatische Prüfung über Erfolg oder Fehlgriff.
-   Die Automatik endet mit „Stopp" oder hält nach 3 Fehlgriffen in
-   Folge mit einer Störung an, die quittiert werden muss.
-4. „Stopp" bricht jederzeit ab. Abgebrochene Läufe zählen nicht in die
-   Erfolgsquote.
+1. Tap a task and choose the run mode.
+2. **Single run:** the arm carries out the task once. The app then asks
+   whether the part was placed. The answer goes into the run log.
+3. **Automatic:** the arm places part after part. After every run an
+   automatic check decides between placed and missed. Automatic mode ends
+   with "Stop", or halts after 3 misses in a row with a fault that has to be
+   acknowledged.
+4. "Stop" aborts at any time. Aborted runs do not count towards the success
+   rate.
 
-### Auswertung
+### Evaluation
 
-Kennzahlen, gleitende Erfolgsquote, Verteilung der Ergebnisse und die
-letzten Läufe, wahlweise für alle Aufgaben oder eine einzelne. Im
-Diagramm lassen sich einzelne Läufe mit dem Finger oder den
-Pfeiltasten ablesen. „Protokoll laden" liefert alle Läufe als CSV.
+Key figures, rolling success rate, distribution of outcomes and the most
+recent runs, for all tasks or a single one. Single runs can be read off the
+chart with a finger or the arrow keys. "Download log" delivers all runs as
+CSV.
 
-## Was im Demo-Modus simuliert ist
+## What is simulated in demo mode
 
-- Der Arm und sein Greiferfolg (er greift absichtlich gelegentlich daneben).
-- Die automatische Prüfung der Automatik: Sie kennt das Ergebnis der
-  Simulation. Am echten Arm muss diese Prüfung erst gebaut und gegen
-  Handbewertungen bestätigt werden, bevor die Automatik freigegeben wird.
-- Die Wartezeit auf das nächste Teil (fest 1,5 Sekunden).
+- The arm and its grasp success (it misses on purpose now and then).
+- The automatic check of automatic mode: it knows the outcome of the
+  simulation. On the real arm this check has to be built and confirmed
+  against manual ratings before automatic mode is enabled.
+- The wait for the next part (fixed at 1.5 seconds).
 
-## Dateien
+## Files
 
-| Datei | Zweck |
+| File | Purpose |
 |---|---|
-| `app.py` | Steuerdienst: Zustände, Einzellauf, Automatik, Protokoll |
-| `controllers.py` | Ansteuerung des Arms: `DemoController` (fertig), `LeRobotController` (Platzhalter) |
-| `tasks.json` | Aufgabenliste. Neuer Eintrag = neue Kachel |
-| `static/index.html` | Oberfläche |
-| `static/logo.*` | Optionales Logo, nur lokal |
-| `data/runs.jsonl` | Protokoll aller Läufe (entsteht beim ersten Lauf) |
+| `app.py` | Control service: states, single run, automatic mode, run log |
+| `controllers.py` | Control of the arm: `DemoController` (done), `LeRobotController` (placeholder) |
+| `tasks.json` | Task list. A new entry is a new tile |
+| `static/index.html` | Interface |
+| `static/logo.*` | Optional logo, local only |
+| `data/runs.jsonl` | Log of all runs (created with the first run) |
 
-## Eine Aufgabe ergänzen
+## Add a task
 
-In `tasks.json` einen Eintrag hinzufügen und den Steuerdienst neu starten:
+Add an entry to `tasks.json` and restart the control service:
 
 ```json
 {
-  "id": "eindeutiger-name",
-  "name": "Text auf der Kachel",
+  "id": "unique-name",
+  "name": "Text on the tile",
   "object": { "shape": "plate", "color": "#AEB8C4" },
-  "target": "kiste",
+  "target": "box",
   "policy_path": null,
   "demo": { "duration_s": 9, "success_rate": 0.85 }
 }
 ```
 
-`shape` ist `ball` oder `plate`, `target` ist `kiste` oder `palette`.
-`policy_path` bleibt leer, bis ein trainiertes Modell für die Aufgabe
-existiert. Die `id` einer Aufgabe nicht mehr ändern, sobald Läufe dazu
-im Protokoll stehen.
+`shape` is `ball` or `plate`, `target` is `box` or `pallet`. `policy_path`
+stays empty until a trained policy exists for the task. Do not change the
+`id` of a task once runs for it are in the log.
 
-Einstellungen der Automatik stehen oben in `app.py`
+The settings of automatic mode are at the top of `app.py`
 (`AUTO_PAUSE_S`, `AUTO_MAX_FAILS`).
 
-## Wichtig zum Stopp-Knopf
+## About the stop button
 
-Der Stopp in der App ist ein Software-Stopp und kein Not-Halt. Er
-hängt von WLAN, Browser und Steuerdienst ab. Für den echten Arm gehört
-zusätzlich ein Schalter in die Stromversorgung des Follower-Arms, der
-unabhängig von der Software trennt.
+The stop in the app is a software stop, not an emergency stop. It depends on
+Wi-Fi, browser and control service. The real arm additionally needs a switch
+in the power supply of the follower arm that cuts power independently of the
+software.
 
-## Noch nicht enthalten
+## Not included yet
 
-- Anbindung des echten Arms und der Kameras (`LeRobotController`)
-- Ausführen eines trainierten Modells
-- Echte automatische Prüfung und Erkennung, dass ein Teil bereitliegt
-- Automatischer Start beim Einschalten des Rechners
-- Zugriffsschutz: Jedes Gerät im selben WLAN kann die App bedienen
+- Connection of the real arm and the cameras (`LeRobotController`)
+- Running a trained policy
+- A real automatic check, and detecting that a part is waiting
+- Automatic start when the computer is switched on
+- Access protection: any device on the same Wi-Fi can operate the app

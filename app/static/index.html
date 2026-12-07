@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
@@ -12,26 +12,26 @@
 <link rel="icon" href="data:,">
 <style>
   :root {
-    --grund: #121417;
-    --flaeche: #1A1D22;
-    --karte: #23272E;
-    --karte-hell: #2D323B;
-    --linie: #353B46;
+    --bg: #121417;
+    --surface: #1A1D22;
+    --card: #23272E;
+    --card-light: #2D323B;
+    --hairline: #353B46;
     --text: #F2F4F7;
-    --leise: #8F98A6;
-    --akzent: #4AA3FF;
-    --gruen: #8BE04A;
-    --gelb: #FFC53D;
-    --rot: #F0412F;
-    --grau: #6B7480;
-    --schrift: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, system-ui, sans-serif;
+    --muted: #8F98A6;
+    --accent: #4AA3FF;
+    --green: #8BE04A;
+    --yellow: #FFC53D;
+    --red: #F0412F;
+    --gray: #6B7480;
+    --typeface: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, system-ui, sans-serif;
   }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
-  html, body { height: 100%; margin: 0; background: var(--grund); }
+  html, body { height: 100%; margin: 0; background: var(--bg); }
   body {
     color: var(--text);
-    font-family: var(--schrift);
+    font-family: var(--typeface);
     font-size: 16px;
     line-height: 1.35;
     -webkit-font-smoothing: antialiased;
@@ -50,61 +50,61 @@
     display: grid;
     grid-template-columns: 78px minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr) auto;
-    grid-template-areas: "leiste kopf" "leiste inhalt" "leiste bedienung";
+    grid-template-areas: "rail topbar" "rail main" "rail actions";
     gap: 16px;
     padding: calc(env(safe-area-inset-top) + 18px) calc(env(safe-area-inset-right) + 22px) calc(env(safe-area-inset-bottom) + 18px) calc(env(safe-area-inset-left) + 16px);
   }
 
-  /* Seitenleiste */
-  .leiste { grid-area: leiste; display: flex; flex-direction: column; gap: 8px; padding-top: 2px; }
-  .reiter {
+  /* Side rail */
+  .rail { grid-area: rail; display: flex; flex-direction: column; gap: 8px; padding-top: 2px; }
+  .tab {
     display: grid; justify-items: center; gap: 6px;
     padding: 12px 0 10px;
     background: transparent; border: 0; border-radius: 18px;
-    color: var(--leise); font-size: 11.5px; font-weight: 500;
+    color: var(--muted); font-size: 11.5px; font-weight: 500;
     cursor: pointer;
   }
-  .reiter svg { width: 26px; height: 26px; }
-  .reiter[aria-current="page"] { background: var(--karte); color: var(--text); }
-  .reiter[aria-current="page"] svg { color: var(--gruen); }
+  .tab svg { width: 26px; height: 26px; }
+  .tab[aria-current="page"] { background: var(--card); color: var(--text); }
+  .tab[aria-current="page"] svg { color: var(--green); }
 
-  /* Kopfzeile */
-  .kopf { grid-area: kopf; display: flex; align-items: center; gap: 18px; min-height: 52px; }
-  .kopf h1 { font-size: 24px; font-weight: 600; letter-spacing: -0.01em; }
-  .zustand {
+  /* Top bar */
+  .topbar { grid-area: topbar; display: flex; align-items: center; gap: 18px; min-height: 52px; }
+  .topbar h1 { font-size: 24px; font-weight: 600; letter-spacing: -0.01em; }
+  .state {
     display: flex; align-items: center; gap: 10px;
     padding: 9px 16px 9px 13px;
-    background: var(--karte); border-radius: 999px;
+    background: var(--card); border-radius: 999px;
     font-size: 15px; font-weight: 600; white-space: nowrap;
   }
-  .lampe { width: 10px; height: 10px; border-radius: 50%; background: var(--leise); }
-  .lampe[data-farbe="gruen"] { background: var(--gruen); box-shadow: 0 0 0 4px rgba(139, 224, 74, 0.18); animation: puls 1.6s ease-in-out infinite; }
-  .lampe[data-farbe="gelb"] { background: var(--gelb); box-shadow: 0 0 0 4px rgba(255, 197, 61, 0.18); }
-  .lampe[data-farbe="rot"] { background: var(--rot); box-shadow: 0 0 0 4px rgba(240, 65, 47, 0.2); }
-  @keyframes puls { 50% { box-shadow: 0 0 0 8px rgba(139, 224, 74, 0); } }
-  .modus { margin-left: auto; color: var(--leise); font-size: 14px; text-align: right; }
+  .lamp { width: 10px; height: 10px; border-radius: 50%; background: var(--muted); }
+  .lamp[data-tone="green"] { background: var(--green); box-shadow: 0 0 0 4px rgba(139, 224, 74, 0.18); animation: pulse 1.6s ease-in-out infinite; }
+  .lamp[data-tone="yellow"] { background: var(--yellow); box-shadow: 0 0 0 4px rgba(255, 197, 61, 0.18); }
+  .lamp[data-tone="red"] { background: var(--red); box-shadow: 0 0 0 4px rgba(240, 65, 47, 0.2); }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 8px rgba(139, 224, 74, 0); } }
+  .mode { margin-left: auto; color: var(--muted); font-size: 14px; text-align: right; }
   .logo { flex: none; height: 52px; padding: 8px 14px; background: #fff; border-radius: 14px; }
 
-  .inhalt { grid-area: inhalt; min-height: 0; }
-  .karte { background: var(--karte); border-radius: 22px; padding: 18px 20px; }
-  .karte h2, .aufgaben h2 { color: var(--leise); font-size: 14px; font-weight: 500; }
-  .kopfzeile { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-  .kopfzeile a { color: var(--akzent); font-size: 14px; text-decoration: none; }
-  .leer { margin-top: 8px; color: var(--leise); font-size: 15px; max-width: 44ch; }
+  .main { grid-area: main; min-height: 0; }
+  .card { background: var(--card); border-radius: 22px; padding: 18px 20px; }
+  .card h2, .tasks h2 { color: var(--muted); font-size: 14px; font-weight: 500; }
+  .cardhead { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .cardhead a { color: var(--accent); font-size: 14px; text-decoration: none; }
+  .empty { margin-top: 8px; color: var(--muted); font-size: 15px; max-width: 44ch; }
 
-  /* ---------- Ansicht Bedienen ---------- */
-  .bedienen { display: grid; grid-template-columns: minmax(320px, 39fr) 61fr; gap: 16px; }
-  .aufgaben { display: flex; flex-direction: column; gap: 12px; min-height: 0; overflow-y: auto; }
-  .aufgaben .zeile { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-  .schalter { display: flex; padding: 3px; background: var(--karte); border-radius: 999px; }
-  .schalter button {
+  /* ---------- Operate view ---------- */
+  .operate { display: grid; grid-template-columns: minmax(320px, 39fr) 61fr; gap: 16px; }
+  .tasks { display: flex; flex-direction: column; gap: 12px; min-height: 0; overflow-y: auto; }
+  .tasks .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .toggle { display: flex; padding: 3px; background: var(--card); border-radius: 999px; }
+  .toggle button {
     padding: 7px 14px; border: 0; border-radius: 999px;
-    background: transparent; color: var(--leise); font-size: 14px; font-weight: 500; cursor: pointer;
+    background: transparent; color: var(--muted); font-size: 14px; font-weight: 500; cursor: pointer;
   }
-  .schalter button[aria-pressed="true"] { background: #3A404B; color: var(--text); }
-  .schalter button:disabled { opacity: 0.45; cursor: default; }
-  .kacheln { display: flex; flex-direction: column; gap: 10px; }
-  .kachel {
+  .toggle button[aria-pressed="true"] { background: #3A404B; color: var(--text); }
+  .toggle button:disabled { opacity: 0.45; cursor: default; }
+  .tiles { display: flex; flex-direction: column; gap: 10px; }
+  .tile {
     display: grid;
     grid-template-columns: 52px 1fr auto;
     grid-template-rows: auto auto;
@@ -113,276 +113,276 @@
     width: 100%;
     padding: 13px 16px 13px 13px;
     text-align: left;
-    background: var(--karte);
+    background: var(--card);
     border: 1.5px solid transparent;
     border-radius: 18px;
     cursor: pointer;
     transition: background 0.15s, border-color 0.15s;
   }
-  .kachel .bild { grid-row: span 2; width: 52px; height: 52px; border-radius: 14px; background: var(--karte-hell); display: grid; place-items: center; }
-  .kachel .bild svg { width: 34px; height: 34px; }
-  .kachel .name { font-size: 17px; font-weight: 600; line-height: 1.2; }
-  .kachel .wert { color: var(--leise); font-size: 14px; }
-  .kachel .balken { grid-column: 2 / 4; height: 5px; background: var(--linie); border-radius: 3px; overflow: hidden; }
-  .kachel .balken i { display: block; height: 100%; background: var(--gruen); border-radius: 3px; }
-  .kachel[aria-pressed="true"] { background: var(--karte-hell); border-color: var(--akzent); }
-  .kachel[aria-pressed="true"] .bild { background: #3A404B; }
-  .kachel:active:not(:disabled) { background: var(--karte-hell); }
-  .kachel:disabled { cursor: default; }
-  .kachel:disabled[aria-pressed="false"] { opacity: 0.4; }
+  .tile .pic { grid-row: span 2; width: 52px; height: 52px; border-radius: 14px; background: var(--card-light); display: grid; place-items: center; }
+  .tile .pic svg { width: 34px; height: 34px; }
+  .tile .name { font-size: 17px; font-weight: 600; line-height: 1.2; }
+  .tile .value { color: var(--muted); font-size: 14px; }
+  .tile .bar { grid-column: 2 / 4; height: 5px; background: var(--hairline); border-radius: 3px; overflow: hidden; }
+  .tile .bar i { display: block; height: 100%; background: var(--green); border-radius: 3px; }
+  .tile[aria-pressed="true"] { background: var(--card-light); border-color: var(--accent); }
+  .tile[aria-pressed="true"] .pic { background: #3A404B; }
+  .tile:active:not(:disabled) { background: var(--card-light); }
+  .tile:disabled { cursor: default; }
+  .tile:disabled[aria-pressed="false"] { opacity: 0.4; }
 
-  .bilanz { margin-top: auto; }
-  .zahlen { display: flex; align-items: flex-end; gap: 26px; margin-top: 8px; }
-  .zahlen div { min-width: 0; }
-  .zahlen b { display: block; font-size: 24px; font-weight: 400; line-height: 1.1; white-space: nowrap; }
-  .zahlen .gross b { font-size: 54px; font-weight: 300; letter-spacing: -0.02em; line-height: 1; }
-  .zahlen span { display: block; margin-top: 3px; color: var(--leise); font-size: 13px; }
-  .punkte { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
-  .punkte i, .marke { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid var(--leise); flex: none; }
-  .punkte i[data-e="erfolg"], .marke[data-e="erfolg"] { background: var(--gruen); border-color: var(--gruen); }
-  .punkte i[data-e="fehlgriff"], .marke[data-e="fehlgriff"] { background: var(--rot); border-color: var(--rot); border-radius: 3px; }
-  .punkte i[data-e="stoerung"], .marke[data-e="stoerung"] { background: var(--gelb); border-color: var(--gelb); border-radius: 3px; transform: rotate(45deg) scale(0.85); }
-  .legende { margin-top: 7px; color: var(--leise); font-size: 12.5px; }
-  .kurvenfeld { display: flex; gap: 10px; margin-top: 12px; }
-  .kurvenfeld .skala { display: flex; flex-direction: column; justify-content: space-between; color: var(--leise); font-size: 11.5px; line-height: 1; text-align: right; font-variant-numeric: tabular-nums; }
-  .kurve { display: block; flex: 1; min-width: 0; height: 58px; overflow: visible; }
+  .summary { margin-top: auto; }
+  .figures { display: flex; align-items: flex-end; gap: 26px; margin-top: 8px; }
+  .figures div { min-width: 0; }
+  .figures b { display: block; font-size: 24px; font-weight: 400; line-height: 1.1; white-space: nowrap; }
+  .figures .big b { font-size: 54px; font-weight: 300; letter-spacing: -0.02em; line-height: 1; }
+  .figures span { display: block; margin-top: 3px; color: var(--muted); font-size: 13px; }
+  .dots { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+  .dots i, .marker { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid var(--muted); flex: none; }
+  .dots i[data-e="success"], .marker[data-e="success"] { background: var(--green); border-color: var(--green); }
+  .dots i[data-e="miss"], .marker[data-e="miss"] { background: var(--red); border-color: var(--red); border-radius: 3px; }
+  .dots i[data-e="fault"], .marker[data-e="fault"] { background: var(--yellow); border-color: var(--yellow); border-radius: 3px; transform: rotate(45deg) scale(0.85); }
+  .legend { margin-top: 7px; color: var(--muted); font-size: 12.5px; }
+  .sparkwrap { display: flex; gap: 10px; margin-top: 12px; }
+  .sparkwrap .yaxis { display: flex; flex-direction: column; justify-content: space-between; color: var(--muted); font-size: 11.5px; line-height: 1; text-align: right; font-variant-numeric: tabular-nums; }
+  .spark { display: block; flex: 1; min-width: 0; height: 58px; overflow: visible; }
 
-  .zelle { display: flex; flex-direction: column; min-height: 0; padding: 0; overflow: hidden; }
-  .sicht {
+  .cell { display: flex; flex-direction: column; min-height: 0; padding: 0; overflow: hidden; }
+  .stage {
     position: relative; flex: 1; min-height: 0;
-    background-color: var(--flaeche);
+    background-color: var(--surface);
     background-image: radial-gradient(#2F3540 1.3px, transparent 1.7px);
     background-size: 20px 20px;
   }
-  .sicht svg, .sicht img { display: block; width: 100%; height: 100%; object-fit: contain; }
-  .sicht img { background: #000; }
-  .chip { padding: 6px 12px; border-radius: 999px; background: rgba(35, 39, 46, 0.92); color: var(--leise); font-size: 13px; white-space: nowrap; }
+  .stage svg, .stage img { display: block; width: 100%; height: 100%; object-fit: contain; }
+  .stage img { background: #000; }
+  .chip { padding: 6px 12px; border-radius: 999px; background: rgba(35, 39, 46, 0.92); color: var(--muted); font-size: 13px; white-space: nowrap; }
   .chip b { color: var(--text); font-weight: 600; }
-  .quelle { position: absolute; left: 16px; top: 14px; }
-  .werte { position: absolute; right: 16px; top: 14px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
-  .sim-schrift { font-family: var(--schrift); font-size: 14px; font-weight: 500; fill: #8F98A6; }
-  .ablauf { display: flex; gap: 6px; padding: 16px 20px 18px; }
-  .schritt { min-width: 0; }
-  .schritt .spur { height: 6px; background: var(--linie); border-radius: 3px; overflow: hidden; }
-  .schritt .fuell { height: 100%; width: 0; background: var(--gruen); border-radius: 3px; }
-  .schritt span { display: block; margin-top: 8px; color: var(--leise); font-size: 13px; white-space: nowrap; }
-  .schritt[data-aktiv="1"] span { color: var(--text); font-weight: 600; }
+  .source { position: absolute; left: 16px; top: 14px; }
+  .values { position: absolute; right: 16px; top: 14px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+  .sim-typeface { font-family: var(--typeface); font-size: 14px; font-weight: 500; fill: #8F98A6; }
+  .sequence { display: flex; gap: 6px; padding: 16px 20px 18px; }
+  .step { min-width: 0; }
+  .step .track { height: 6px; background: var(--hairline); border-radius: 3px; overflow: hidden; }
+  .step .meter { height: 100%; width: 0; background: var(--green); border-radius: 3px; }
+  .step span { display: block; margin-top: 8px; color: var(--muted); font-size: 13px; white-space: nowrap; }
+  .step[data-active="1"] span { color: var(--text); font-weight: 600; }
 
-  /* ---------- Ansicht Auswertung ---------- */
-  .auswertung { display: flex; flex-direction: column; gap: 16px; overflow-y: auto; }
+  /* ---------- Evaluation view ---------- */
+  .evaluation { display: flex; flex-direction: column; gap: 16px; overflow-y: auto; }
   .filter { display: flex; flex-wrap: wrap; gap: 8px; }
   .filter button {
     padding: 9px 16px; border: 1.5px solid transparent; border-radius: 999px;
-    background: var(--karte); color: var(--leise); font-size: 14px; font-weight: 500; cursor: pointer;
+    background: var(--card); color: var(--muted); font-size: 14px; font-weight: 500; cursor: pointer;
   }
-  .filter button[aria-pressed="true"] { background: var(--karte-hell); border-color: var(--akzent); color: var(--text); }
-  .kennzahlen { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
-  .kennzahl { padding: 16px 20px; }
-  .kennzahl b { display: block; margin-top: 6px; font-size: 32px; font-weight: 400; line-height: 1.1; letter-spacing: -0.01em; white-space: nowrap; }
-  .kennzahl small { display: block; margin-top: 3px; color: var(--leise); font-size: 13px; }
-  .diagramme { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; }
-  .diagramme > .karte { display: flex; flex-direction: column; }
-  .unter { margin-top: 2px; color: var(--leise); font-size: 13px; }
+  .filter button[aria-pressed="true"] { background: var(--card-light); border-color: var(--accent); color: var(--text); }
+  .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .kpi { padding: 16px 20px; }
+  .kpi b { display: block; margin-top: 6px; font-size: 32px; font-weight: 400; line-height: 1.1; letter-spacing: -0.01em; white-space: nowrap; }
+  .kpi small { display: block; margin-top: 3px; color: var(--muted); font-size: 13px; }
+  .charts { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; }
+  .charts > .card { display: flex; flex-direction: column; }
+  .sub { margin-top: 2px; color: var(--muted); font-size: 13px; }
   .plot { position: relative; margin-top: 12px; flex: 1; min-height: 210px; }
   .plot svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; outline: none; touch-action: pan-y; }
-  .plot svg:focus-visible { outline: 2px solid var(--akzent); outline-offset: 4px; border-radius: 6px; }
-  .plot text { font-family: var(--schrift); font-size: 12px; fill: #8F98A6; font-variant-numeric: tabular-nums; }
-  .plot text.wert { fill: #F2F4F7; font-size: 13px; font-weight: 600; }
-  .tipp {
+  .plot svg:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 6px; }
+  .plot text { font-family: var(--typeface); font-size: 12px; fill: #8F98A6; font-variant-numeric: tabular-nums; }
+  .plot text.value { fill: #F2F4F7; font-size: 13px; font-weight: 600; }
+  .tooltip {
     position: absolute; top: 0; pointer-events: none; z-index: 2;
     padding: 9px 12px; border-radius: 12px;
-    background: #0E1013; border: 1px solid var(--linie);
-    font-size: 13px; color: var(--leise); white-space: nowrap;
+    background: #0E1013; border: 1px solid var(--hairline);
+    font-size: 13px; color: var(--muted); white-space: nowrap;
   }
-  .tipp b { display: block; color: var(--text); font-size: 17px; font-weight: 600; }
-  .teilbalken { display: flex; gap: 2px; height: 28px; margin-top: 14px; }
-  .teilbalken div { min-width: 0; border-radius: 4px; padding: 0 8px; font-size: 13px; font-weight: 600; line-height: 28px; white-space: nowrap; overflow: visible; }
-  .teilbalken div[data-e="erfolg"] { background: var(--gruen); color: #0B0B0B; }
-  .teilbalken div[data-e="fehlgriff"] { background: var(--rot); color: #fff; }
-  .teilbalken div[data-e="abgebrochen"] { background: var(--grau); color: #fff; }
-  .teilbalken div[data-e="stoerung"] { background: var(--gelb); color: #0B0B0B; }
-  .schluessel { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 12px; font-size: 13px; color: var(--leise); }
-  .schluessel span { display: flex; align-items: center; gap: 7px; }
-  .schluessel b { color: var(--text); font-weight: 600; }
-  .farbe { width: 12px; height: 12px; border-radius: 3px; flex: none; }
-  .farbe[data-e="erfolg"] { background: var(--gruen); }
-  .farbe[data-e="fehlgriff"] { background: var(--rot); }
-  .farbe[data-e="abgebrochen"] { background: var(--grau); }
-  .farbe[data-e="stoerung"] { background: var(--gelb); }
-  .jeaufgabe { margin-top: 20px; }
-  .jeaufgabe h2 { margin-bottom: 10px; }
-  .reihe { display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; padding: 7px 0; }
-  .reihe .name { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .reihe .strich { display: flex; align-items: center; gap: 10px; }
-  .reihe .strich i { display: block; height: 12px; min-width: 2px; background: var(--gruen); border-radius: 0 4px 4px 0; }
-  .reihe .strich span { font-size: 13px; color: var(--leise); white-space: nowrap; }
-  .reihe .strich span b { color: var(--text); font-weight: 600; }
+  .tooltip b { display: block; color: var(--text); font-size: 17px; font-weight: 600; }
+  .segbar { display: flex; gap: 2px; height: 28px; margin-top: 14px; }
+  .segbar div { min-width: 0; border-radius: 4px; padding: 0 8px; font-size: 13px; font-weight: 600; line-height: 28px; white-space: nowrap; overflow: visible; }
+  .segbar div[data-e="success"] { background: var(--green); color: #0B0B0B; }
+  .segbar div[data-e="miss"] { background: var(--red); color: #fff; }
+  .segbar div[data-e="aborted"] { background: var(--gray); color: #fff; }
+  .segbar div[data-e="fault"] { background: var(--yellow); color: #0B0B0B; }
+  .legendrow { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 12px; font-size: 13px; color: var(--muted); }
+  .legendrow span { display: flex; align-items: center; gap: 7px; }
+  .legendrow b { color: var(--text); font-weight: 600; }
+  .tone { width: 12px; height: 12px; border-radius: 3px; flex: none; }
+  .tone[data-e="success"] { background: var(--green); }
+  .tone[data-e="miss"] { background: var(--red); }
+  .tone[data-e="aborted"] { background: var(--gray); }
+  .tone[data-e="fault"] { background: var(--yellow); }
+  .pertask { margin-top: 20px; }
+  .pertask h2 { margin-bottom: 10px; }
+  .taskrow { display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; padding: 7px 0; }
+  .taskrow .name { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .taskrow .barline { display: flex; align-items: center; gap: 10px; }
+  .taskrow .barline i { display: block; height: 12px; min-width: 2px; background: var(--green); border-radius: 0 4px 4px 0; }
+  .taskrow .barline span { font-size: 13px; color: var(--muted); white-space: nowrap; }
+  .taskrow .barline span b { color: var(--text); font-weight: 600; }
   table { width: 100%; margin-top: 10px; border-collapse: collapse; font-size: 14px; }
-  th { padding: 8px 12px 8px 0; color: var(--leise); font-weight: 500; font-size: 13px; text-align: left; border-bottom: 1px solid var(--linie); }
+  th { padding: 8px 12px 8px 0; color: var(--muted); font-weight: 500; font-size: 13px; text-align: left; border-bottom: 1px solid var(--hairline); }
   td { padding: 10px 12px 10px 0; border-bottom: 1px solid #2B3038; white-space: nowrap; }
-  td.zahl, th.zahl { text-align: right; font-variant-numeric: tabular-nums; }
-  td.zeit { font-variant-numeric: tabular-nums; color: var(--leise); }
-  td .ergebnis { display: inline-flex; align-items: center; gap: 8px; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  td.time { font-variant-numeric: tabular-nums; color: var(--muted); }
+  td .outcome { display: inline-flex; align-items: center; gap: 8px; }
   tr:last-child td { border-bottom: 0; }
 
-  /* ---------- Bedienleiste ---------- */
-  .bedienung {
-    grid-area: bedienung;
+  /* ---------- Action bar ---------- */
+  .actions {
+    grid-area: actions;
     display: flex; align-items: center; gap: 12px;
     padding: 14px 14px 14px 22px;
-    background: var(--karte); border-radius: 24px;
+    background: var(--card); border-radius: 24px;
   }
-  .meldung { flex: 1; min-width: 0; }
-  .meldung h3 { font-size: 19px; font-weight: 600; line-height: 1.2; }
-  .meldung p { margin-top: 2px; color: var(--leise); font-size: 14px; }
-  .taste {
+  .message { flex: 1; min-width: 0; }
+  .message h3 { font-size: 19px; font-weight: 600; line-height: 1.2; }
+  .message p { margin-top: 2px; color: var(--muted); font-size: 14px; }
+  .btn {
     min-height: 64px; padding: 0 28px;
     font-size: 19px; font-weight: 600;
-    color: var(--text); background: var(--karte-hell);
+    color: var(--text); background: var(--card-light);
     border: 0; border-radius: 18px;
     cursor: pointer; white-space: nowrap;
     transition: transform 0.08s, filter 0.15s;
   }
-  .taste:active:not(:disabled) { transform: scale(0.97); filter: brightness(0.9); }
-  .taste.gruen { color: #10200A; background: var(--gruen); }
-  .taste.stopp { min-width: 170px; font-size: 22px; color: #fff; background: var(--rot); }
-  .taste:disabled { color: #6B7480; background: #2A2E35; cursor: default; }
-  .taste:focus-visible, .kachel:focus-visible, .reiter:focus-visible, .schalter button:focus-visible, .filter button:focus-visible { outline: 3px solid var(--akzent); outline-offset: 3px; }
+  .btn:active:not(:disabled) { transform: scale(0.97); filter: brightness(0.9); }
+  .btn.green { color: #10200A; background: var(--green); }
+  .btn.stop { min-width: 170px; font-size: 22px; color: #fff; background: var(--red); }
+  .btn:disabled { color: #6B7480; background: #2A2E35; cursor: default; }
+  .btn:focus-visible, .tile:focus-visible, .tab:focus-visible, .toggle button:focus-visible, .filter button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 
   @media (prefers-reduced-motion: reduce) {
-    .lampe[data-farbe="gruen"] { animation: none; }
-    .kachel, .taste { transition: none; }
+    .lamp[data-tone="green"] { animation: none; }
+    .tile, .btn { transition: none; }
   }
 
-  /* Hochformat und kleine Bildschirme */
+  /* Portrait and small screens */
   @media (max-width: 800px), (orientation: portrait) {
     .panel {
       height: auto; min-height: 100dvh;
       grid-template-columns: minmax(0, 1fr);
       grid-template-rows: auto auto auto auto;
-      grid-template-areas: "kopf" "leiste" "inhalt" "bedienung";
+      grid-template-areas: "topbar" "rail" "main" "actions";
       gap: 14px;
       padding-left: calc(env(safe-area-inset-left) + 16px);
       padding-right: calc(env(safe-area-inset-right) + 16px);
     }
-    .leiste { flex-direction: row; padding: 4px; background: var(--karte); border-radius: 18px; gap: 4px; }
-    .reiter { flex: 1; grid-auto-flow: column; justify-content: center; align-items: center; gap: 8px; padding: 10px 0; font-size: 14px; border-radius: 14px; }
-    .reiter[aria-current="page"] { background: #3A404B; }
-    .reiter svg { width: 20px; height: 20px; }
-    .kopf { flex-wrap: wrap; gap: 10px 14px; }
-    .kopf h1 { font-size: 21px; }
-    .modus { order: 3; margin-left: 0; text-align: left; flex-basis: 100%; }
+    .rail { flex-direction: row; padding: 4px; background: var(--card); border-radius: 18px; gap: 4px; }
+    .tab { flex: 1; grid-auto-flow: column; justify-content: center; align-items: center; gap: 8px; padding: 10px 0; font-size: 14px; border-radius: 14px; }
+    .tab[aria-current="page"] { background: #3A404B; }
+    .tab svg { width: 20px; height: 20px; }
+    .topbar { flex-wrap: wrap; gap: 10px 14px; }
+    .topbar h1 { font-size: 21px; }
+    .mode { order: 3; margin-left: 0; text-align: left; flex-basis: 100%; }
     .logo { height: 40px; padding: 7px 12px; margin-left: auto; }
-    .bedienen { grid-template-columns: minmax(0, 1fr); }
-    .zelle { order: -1; }
-    .sicht { flex: none; aspect-ratio: 16 / 10; }
-    .schritt span { font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
-    .aufgaben, .auswertung { overflow: visible; }
-    .bilanz { margin-top: 4px; }
-    .kennzahlen { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .diagramme { grid-template-columns: minmax(0, 1fr); }
-    .tabellenkarte { overflow-x: auto; }
-    .bedienung { position: sticky; bottom: 12px; flex-wrap: wrap; padding: 14px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); }
-    .meldung { flex-basis: 100%; padding: 0 6px 4px; }
-    .taste { flex: 1; padding: 0 14px; }
-    .taste.stopp { min-width: 0; }
+    .operate { grid-template-columns: minmax(0, 1fr); }
+    .cell { order: -1; }
+    .stage { flex: none; aspect-ratio: 16 / 10; }
+    .step span { font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
+    .tasks, .evaluation { overflow: visible; }
+    .summary { margin-top: 4px; }
+    .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .charts { grid-template-columns: minmax(0, 1fr); }
+    .tablecard { overflow-x: auto; }
+    .actions { position: sticky; bottom: 12px; flex-wrap: wrap; padding: 14px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); }
+    .message { flex-basis: 100%; padding: 0 6px 4px; }
+    .btn { flex: 1; padding: 0 14px; }
+    .btn.stop { min-width: 0; }
   }
 </style>
 </head>
 <body>
 <div class="panel">
 
-  <nav class="leiste" aria-label="Bereiche">
-    <button class="reiter" id="navBedienen" type="button" aria-current="page">
+  <nav class="rail" aria-label="Sections">
+    <button class="tab" id="navOperate" type="button" aria-current="page">
       <svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 22h10"/><path d="M10 22v-6"/><path d="M10 16l6-8"/><path d="M16 8l5 3"/><circle cx="10" cy="16" r="1.6"/><circle cx="16" cy="8" r="1.6"/><path d="M21 9v4"/></svg>
-      <span>Bedienen</span>
+      <span>Operate</span>
     </button>
-    <button class="reiter" id="navAuswertung" type="button">
+    <button class="tab" id="navEvaluation" type="button">
       <svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 22h18"/><path d="M7 22v-7"/><path d="M13 22V6"/><path d="M19 22v-11"/></svg>
-      <span>Auswertung</span>
+      <span>Evaluation</span>
     </button>
   </nav>
 
-  <header class="kopf">
+  <header class="topbar">
     <h1>POC Maschinenbeschickung</h1>
-    <div class="zustand" role="status" aria-live="polite">
-      <span class="lampe" id="lampe"></span><span id="zustandText">Bereit</span>
+    <div class="state" role="status" aria-live="polite">
+      <span class="lamp" id="lamp"></span><span id="stateText">Ready</span>
     </div>
-    <div class="modus" id="modus"></div>
-    <img class="logo" alt="" src="logo" onerror="this.remove()">
+    <div class="mode" id="mode"></div>
+    <img class="logo" id="logo" alt="" hidden>
   </header>
 
-  <!-- Ansicht: Bedienen -->
-  <div class="inhalt bedienen" id="ansichtBedienen">
-    <section class="aufgaben" aria-label="Aufgaben">
-      <div class="zeile">
-        <h2>Aufgabe wählen</h2>
-        <div class="schalter" role="group" aria-label="Betriebsart">
-          <button type="button" id="artEinzel" aria-pressed="true">Einzellauf</button>
-          <button type="button" id="artAuto" aria-pressed="false">Automatik</button>
+  <!-- View: operate -->
+  <div class="main operate" id="viewOperate">
+    <section class="tasks" aria-label="Tasks">
+      <div class="row">
+        <h2>Choose a task</h2>
+        <div class="toggle" role="group" aria-label="Run mode">
+          <button type="button" id="modeSingle" aria-pressed="true">Single run</button>
+          <button type="button" id="modeAuto" aria-pressed="false">Automatic</button>
         </div>
       </div>
-      <div class="kacheln" id="kacheln"></div>
-      <div class="karte bilanz" id="bilanz"></div>
+      <div class="tiles" id="tiles"></div>
+      <div class="card summary" id="summary"></div>
     </section>
 
-    <section class="karte zelle" aria-label="Blick in die Zelle">
-      <div class="sicht">
-        <svg id="sim" viewBox="0 0 640 400" role="img" aria-label="Simulation des Arms von oben">
+    <section class="card cell" aria-label="View of the cell">
+      <div class="stage">
+        <svg id="sim" viewBox="0 0 640 400" role="img" aria-label="Top view simulation of the arm">
           <line x1="170" y1="150" x2="480" y2="140" stroke="#3A404B" stroke-width="2" stroke-dasharray="3 9" stroke-linecap="round"/>
           <circle cx="170" cy="150" r="31" fill="rgba(74,163,255,0.07)" stroke="#4AA3FF" stroke-width="1.5" stroke-dasharray="5 6"/>
-          <text x="170" y="100" text-anchor="middle" class="sim-schrift">Aufnahme</text>
-          <g id="ziel"></g>
-          <text id="zielName" x="480" y="74" text-anchor="middle" class="sim-schrift">Kiste</text>
-          <g id="teil"></g>
+          <text x="170" y="100" text-anchor="middle" class="sim-typeface">Pick</text>
+          <g id="dest"></g>
+          <text id="destName" x="480" y="74" text-anchor="middle" class="sim-typeface">Box</text>
+          <g id="part"></g>
           <rect x="280" y="350" width="80" height="44" rx="12" fill="#353B46"/>
-          <line id="glied1" stroke="#E6EAF0" stroke-width="22" stroke-linecap="round"/>
-          <line id="glied2" stroke="#BCC4CF" stroke-width="15" stroke-linecap="round"/>
+          <line id="link1" stroke="#E6EAF0" stroke-width="22" stroke-linecap="round"/>
+          <line id="link2" stroke="#BCC4CF" stroke-width="15" stroke-linecap="round"/>
           <line id="hand" stroke="#E6EAF0" stroke-width="6" stroke-linecap="round"/>
-          <line id="backe1" stroke="#E6EAF0" stroke-width="6" stroke-linecap="round"/>
-          <line id="backe2" stroke="#E6EAF0" stroke-width="6" stroke-linecap="round"/>
+          <line id="jaw1" stroke="#E6EAF0" stroke-width="6" stroke-linecap="round"/>
+          <line id="jaw2" stroke="#E6EAF0" stroke-width="6" stroke-linecap="round"/>
           <circle cx="320" cy="372" r="8" fill="#121417" stroke="#E6EAF0" stroke-width="3"/>
-          <circle id="ellbogen" r="6.5" fill="#121417" stroke="#E6EAF0" stroke-width="3"/>
+          <circle id="elbow" r="6.5" fill="#121417" stroke="#E6EAF0" stroke-width="3"/>
         </svg>
-        <img id="kamera" alt="Kamerabild der Zelle" hidden>
-        <div class="chip quelle" id="quelle">Simulation</div>
-        <div class="werte" id="werte" hidden></div>
+        <img id="camera" alt="Camera image of the cell" hidden>
+        <div class="chip source" id="source">Simulation</div>
+        <div class="values" id="values" hidden></div>
       </div>
-      <div class="ablauf" id="ablauf" aria-label="Ablauf des Laufs"></div>
+      <div class="sequence" id="sequence" aria-label="Progress of the run"></div>
     </section>
   </div>
 
-  <!-- Ansicht: Auswertung -->
-  <div class="inhalt auswertung" id="ansichtAuswertung" hidden>
-    <div class="filter" id="filter" role="group" aria-label="Aufgabe filtern"></div>
-    <div class="kennzahlen" id="kennzahlen"></div>
-    <div class="diagramme">
-      <section class="karte">
-        <h2>Erfolgsquote im Verlauf</h2>
-        <p class="unter">Gleitend über die jeweils letzten 10 gewerteten Läufe</p>
-        <div class="plot" id="plotVerlauf"></div>
+  <!-- View: evaluation -->
+  <div class="main evaluation" id="viewEvaluation" hidden>
+    <div class="filter" id="filter" role="group" aria-label="Filter by task"></div>
+    <div class="kpis" id="kpis"></div>
+    <div class="charts">
+      <section class="card">
+        <h2>Success rate over time</h2>
+        <p class="sub">Rolling over the last 10 rated runs</p>
+        <div class="plot" id="plotTrend"></div>
       </section>
-      <section class="karte">
-        <h2>Ergebnisse der Läufe</h2>
-        <div id="ergebnisse"></div>
+      <section class="card">
+        <h2>Run outcomes</h2>
+        <div id="outcomes"></div>
       </section>
     </div>
-    <section class="karte tabellenkarte">
-      <div class="kopfzeile"><h2>Letzte Läufe</h2><a href="api/runs.csv" id="csvLink">Protokoll laden</a></div>
-      <div id="tabelle"></div>
+    <section class="card tablecard">
+      <div class="cardhead"><h2>Recent runs</h2><a href="api/runs.csv" id="csvLink">Download log</a></div>
+      <div id="runtable"></div>
     </section>
   </div>
 
-  <footer class="bedienung">
-    <div class="meldung">
-      <h3 id="meldungTitel"></h3>
-      <p id="meldungText"></p>
+  <footer class="actions">
+    <div class="message">
+      <h3 id="messageTitle"></h3>
+      <p id="messageText"></p>
     </div>
-    <button class="taste gruen" id="btnStart" type="button">Starten</button>
-    <button class="taste gruen" id="btnJa" type="button" hidden>Ja, abgelegt</button>
-    <button class="taste" id="btnNein" type="button" hidden>Nein, Fehlgriff</button>
-    <button class="taste" id="btnQuit" type="button" hidden>Störung quittieren</button>
-    <button class="taste stopp" id="btnStopp" type="button">Stopp</button>
+    <button class="btn green" id="btnStart" type="button">Start</button>
+    <button class="btn green" id="btnYes" type="button" hidden>Yes, placed</button>
+    <button class="btn" id="btnNo" type="button" hidden>No, missed</button>
+    <button class="btn" id="btnAck" type="button" hidden>Acknowledge fault</button>
+    <button class="btn stop" id="btnStop" type="button">Stop</button>
   </footer>
 
 </div>
@@ -391,862 +391,863 @@
 (function () {
   'use strict';
   const $ = (id) => document.getElementById(id);
-  const GEWERTET = (e) => e === 'erfolg' || e === 'fehlgriff';
-  const ERGEBNIS = { erfolg: 'abgelegt', fehlgriff: 'Fehlgriff', abgebrochen: 'abgebrochen', stoerung: 'Störung' };
-  const ZIEL = {
-    kiste: { name: 'Kiste', frage: 'Liegt das Teil in der Kiste?' },
-    palette: { name: 'Palette', frage: 'Liegt das Teil auf der Palette?' },
+  const isRated = (e) => e === 'success' || e === 'miss';
+  const OUTCOME_LABEL = { success: 'placed', miss: 'missed', aborted: 'aborted', fault: 'fault' };
+  const DEST = {
+    box: { name: 'Box', question: 'Is the part in the box?' },
+    pallet: { name: 'Pallet', question: 'Is the part on the pallet?' },
   };
-  const prozent = (anteil) => Math.round(anteil * 100) + ' %';
-  const komma = (zahl) => zahl.toFixed(1).replace('.', ',');
+  const percent = (share) => Math.round(share * 100) + '%';
+  const oneDecimal = (value) => value.toFixed(1);
 
-  // ---------- Verbindung zum Steuerdienst ----------
-  async function ruf(pfad, daten) {
+  // ---------- Connection to the control service ----------
+  async function call(url, data) {
     const opt = { cache: 'no-store' };
-    if (daten !== undefined) {
+    if (data !== undefined) {
       opt.method = 'POST';
       opt.headers = { 'Content-Type': 'application/json' };
-      opt.body = JSON.stringify(daten);
+      opt.body = JSON.stringify(data);
     }
-    const ab = new AbortController();
-    const uhr = setTimeout(() => ab.abort(), 2500);
+    const abortCtl = new AbortController();
+    const timer = setTimeout(() => abortCtl.abort(), 2500);
     try {
-      const r = await fetch(pfad, Object.assign(opt, { signal: ab.signal }));
+      const r = await fetch(url, Object.assign(opt, { signal: abortCtl.signal }));
       if (!r.ok) {
-        let grund = '';
-        try { grund = (await r.json()).detail; } catch (e) { /* kein JSON */ }
-        const fehler = new Error(grund || 'Fehler ' + r.status);
-        fehler.fachlich = true;
-        throw fehler;
+        let reason = '';
+        try { reason = (await r.json()).detail; } catch (e) { /* no JSON */ }
+        const err = new Error(reason || 'Error ' + r.status);
+        err.isAppError = true;
+        throw err;
       }
       return await r.json();
     } finally {
-      clearTimeout(uhr);
+      clearTimeout(timer);
     }
   }
 
-  const echteApi = {
-    aufgaben: () => ruf('api/tasks'),
-    status: () => ruf('api/status'),
-    laeufe: () => ruf('api/runs'),
-    starten: (id, auto) => ruf('api/start', { task_id: id, auto: auto }),
-    stoppen: () => ruf('api/stop', {}),
-    bewerten: (ok) => ruf('api/rate', { success: ok }),
-    quittieren: () => ruf('api/acknowledge', {}),
+  const liveApi = {
+    tasks: () => call('api/tasks'),
+    status: () => call('api/status'),
+    runs: () => call('api/runs'),
+    start: (id, auto) => call('api/start', { task_id: id, auto: auto }),
+    stop: () => call('api/stop', {}),
+    rate: (ok) => call('api/rate', { success: ok }),
+    acknowledge: () => call('api/acknowledge', {}),
   };
 
-  // Vorschau ohne Steuerdienst: dieselbe Logik im Browser, mit Beispieldaten.
-  function scheinApi() {
+  // Preview without the control service: the same logic in the browser, with sample data.
+  function mockApi() {
     const PAUSE = 1500;
-    const MAX_FEHL = 3;
-    const phasen = [
-      { start: 0, name: 'Anfahren' }, { start: 0.25, name: 'Greifen' }, { start: 0.40, name: 'Transport' },
-      { start: 0.75, name: 'Ablegen' }, { start: 0.90, name: 'Rückfahrt' },
+    const MAX_MISSES = 3;
+    const phases = [
+      { start: 0, name: 'Approach' }, { start: 0.25, name: 'Grasp' }, { start: 0.40, name: 'Transport' },
+      { start: 0.75, name: 'Place' }, { start: 0.90, name: 'Return' },
     ];
-    const liste = [
-      { id: 'stanzteil-kiste', name: 'Alu-Stanzteil in die Kiste legen', object: { shape: 'plate', color: '#AEB8C4' }, target: 'kiste', dauer: 9, quote: 0.85 },
-      { id: 'stanzteil-palette', name: 'Alu-Stanzteil auf die Palette legen', object: { shape: 'plate', color: '#AEB8C4' }, target: 'palette', dauer: 10, quote: 0.75 },
-      { id: 'ball-blau', name: 'Testlauf: blauen Ball in die Kiste legen', object: { shape: 'ball', color: '#1764AB' }, target: 'kiste', dauer: 8, quote: 0.85 },
+    const taskList = [
+      { id: 'stamped-part-box', name: 'Put stamped aluminium part in the box', object: { shape: 'plate', color: '#AEB8C4' }, target: 'box', duration: 9, successRate: 0.85 },
+      { id: 'stamped-part-pallet', name: 'Put stamped aluminium part on the pallet', object: { shape: 'plate', color: '#AEB8C4' }, target: 'pallet', duration: 10, successRate: 0.75 },
+      { id: 'blue-ball-box', name: 'Test run: put blue ball in the box', object: { shape: 'ball', color: '#1764AB' }, target: 'box', duration: 8, successRate: 0.85 },
     ];
-    const laeufe = [];
+    const runs = [];
     const iso = (ms) => { const d = new Date(ms - new Date(ms).getTimezoneOffset() * 60000); return d.toISOString().slice(0, 19); };
-    // Beispieldaten: 1 = abgelegt, 0 = Fehlgriff, x = abgebrochen
-    const beispiel = [
-      ['ball-blau', '110111', 'manuell', 8.1], ['stanzteil-kiste', '1011x1101', 'manuell', 9.2],
-      ['stanzteil-kiste', '11110111101111', 'automatisch', 9.0], ['stanzteil-palette', '110100111011', 'automatisch', 10.1],
+    // Sample data: 1 = placed, 0 = missed, x = aborted
+    const samples = [
+      ['blue-ball-box', '110111', 'manual', 8.1], ['stamped-part-box', '1011x1101', 'manual', 9.2],
+      ['stamped-part-box', '11110111101111', 'automatic', 9.0], ['stamped-part-pallet', '110100111011', 'automatic', 10.1],
     ];
     let t0 = Date.now() - 55 * 60000;
-    beispiel.forEach((b) => b[1].split('').forEach((z, i) => {
+    samples.forEach((b) => b[1].split('').forEach((z, i) => {
       t0 += 40000;
-      const ergebnis = z === '1' ? 'erfolg' : z === '0' ? 'fehlgriff' : 'abgebrochen';
-      laeufe.push({
-        id: 'b' + laeufe.length, task_id: b[0], mode: 'vorschau', started_at: iso(t0),
+      const outcome = z === '1' ? 'success' : z === '0' ? 'miss' : 'aborted';
+      runs.push({
+        id: 'b' + runs.length, task_id: b[0], mode: 'preview', started_at: iso(t0),
         duration_s: z === 'x' ? 3.4 : Math.round((b[3] + ((i * 7) % 5 - 2) * 0.1) * 10) / 10,
-        outcome: ergebnis, rated_by: z === 'x' ? null : b[2],
+        outcome: outcome, rated_by: z === 'x' ? null : b[2],
       });
     }));
-    let zustand = 'bereit';
-    let lauf = null;
+    let state = 'ready';
+    let run = null;
     let auto = null;
-    let meldung = '';
-    const bilanz = (id) => {
-      const meine = laeufe.filter((l) => l.task_id === id);
-      const gewertet = meine.filter((l) => GEWERTET(l.outcome));
-      const gut = gewertet.filter((l) => l.outcome === 'erfolg').length;
+    let message = '';
+    const summary = (id) => {
+      const mine = runs.filter((l) => l.task_id === id);
+      const rated = mine.filter((l) => isRated(l.outcome));
+      const good = rated.filter((l) => l.outcome === 'success').length;
       return {
-        runs: gewertet.length, successes: gut, rate: gewertet.length ? gut / gewertet.length : null,
-        aborted: meine.filter((l) => l.outcome === 'abgebrochen').length, last: meine.slice(-20).map((l) => l.outcome),
+        runs: rated.length, successes: good, rate: rated.length ? good / rated.length : null,
+        aborted: mine.filter((l) => l.outcome === 'aborted').length, last: mine.slice(-20).map((l) => l.outcome),
       };
     };
-    const neuerLauf = (id) => {
-      const t = liste.find((x) => x.id === id);
-      lauf = { id: id, t0: Date.now(), dauer: t.dauer, hint: Math.random() < t.quote ? 'erfolg' : 'fehlgriff' };
-      zustand = 'laeuft';
+    const newRun = (id) => {
+      const t = taskList.find((x) => x.id === id);
+      run = { id: id, t0: Date.now(), duration: t.duration, hint: Math.random() < t.successRate ? 'success' : 'miss' };
+      state = 'running';
     };
-    const eintragen = (ergebnis, bewertung) => {
-      laeufe.push({
-        id: 'l' + laeufe.length, task_id: lauf.id, mode: 'vorschau', started_at: iso(lauf.t0),
-        duration_s: Math.round((Date.now() - lauf.t0) / 100) / 10, outcome: ergebnis, rated_by: bewertung,
+    const logRun = (outcome, ratedBy) => {
+      runs.push({
+        id: 'l' + runs.length, task_id: run.id, mode: 'preview', started_at: iso(run.t0),
+        duration_s: Math.round((Date.now() - run.t0) / 100) / 10, outcome: outcome, rated_by: ratedBy,
       });
-      lauf = null;
+      run = null;
     };
-    const stand = () => {
-      const jetzt = Date.now();
-      let p = lauf ? Math.min(1, (jetzt - lauf.t0) / 1000 / lauf.dauer) : 0;
-      if (zustand === 'laeuft' && p >= 1) {
+    const snapshot = () => {
+      const now = Date.now();
+      let p = run ? Math.min(1, (now - run.t0) / 1000 / run.duration) : 0;
+      if (state === 'running' && p >= 1) {
         if (!auto) {
-          zustand = 'bewerten';
+          state = 'rating';
         } else {
-          const gut = lauf.hint === 'erfolg';
-          eintragen(gut ? 'erfolg' : 'fehlgriff', 'automatisch');
+          const good = run.hint === 'success';
+          logRun(good ? 'success' : 'miss', 'automatic');
           auto.count += 1;
-          auto.successes += gut ? 1 : 0;
-          auto.fails_in_row = gut ? 0 : auto.fails_in_row + 1;
-          auto.ende = jetzt;
-          if (auto.fails_in_row >= MAX_FEHL) {
-            meldung = 'Automatik angehalten: ' + MAX_FEHL + ' Fehlgriffe in Folge. ' + auto.successes + ' von ' + auto.count + ' Teilen abgelegt.';
+          auto.successes += good ? 1 : 0;
+          auto.fails_in_row = good ? 0 : auto.fails_in_row + 1;
+          auto.end = now;
+          if (auto.fails_in_row >= MAX_MISSES) {
+            message = 'Automatic mode halted: ' + MAX_MISSES + ' misses in a row. ' + auto.successes + ' of ' + auto.count + ' parts placed.';
             auto = null;
-            zustand = 'stoerung';
+            state = 'fault';
           } else {
-            auto.naechster = jetzt + PAUSE;
-            zustand = 'wartet';
+            auto.nextAt = now + PAUSE;
+            state = 'waiting';
           }
           p = 0;
         }
-      } else if (zustand === 'wartet' && jetzt >= auto.naechster) {
-        neuerLauf(auto.task_id);
+      } else if (state === 'waiting' && now >= auto.nextAt) {
+        newRun(auto.task_id);
         p = 0;
       }
-      const aktiv = lauf && (zustand === 'laeuft' || zustand === 'bewerten');
+      const active = run && (state === 'running' || state === 'rating');
       let phase = null;
-      if (aktiv) phasen.forEach((ph) => { if (p >= ph.start) phase = ph.name; });
+      if (active) phases.forEach((ph) => { if (p >= ph.start) phase = ph.name; });
       return {
-        state: zustand, mode: 'vorschau', mode_label: 'Vorschau ohne Steuerdienst, Beispieldaten', cameras: [],
-        task_id: aktiv ? lauf.id : auto ? auto.task_id : null, progress: aktiv ? p : 0, phase: phase,
-        hint: aktiv ? lauf.hint : null, duration_s: aktiv ? lauf.dauer : null, message: meldung,
+        state: state, mode: 'preview', mode_label: 'Preview without control service, sample data', cameras: [],
+        task_id: active ? run.id : auto ? auto.task_id : null, progress: active ? p : 0, phase: phase,
+        hint: active ? run.hint : null, duration_s: active ? run.duration : null, message: message,
         auto: auto ? {
           count: auto.count, successes: auto.successes, fails_in_row: auto.fails_in_row,
-          cycle_s: auto.count ? Math.round((auto.ende - auto.t0) / auto.count / 100) / 10 : null,
+          cycle_s: auto.count ? Math.round((auto.end - auto.t0) / auto.count / 100) / 10 : null,
         } : null,
-        auto_available: true, auto_max_fails: MAX_FEHL,
+        auto_available: true, auto_max_fails: MAX_MISSES,
       };
     };
     return {
-      aufgaben: async () => ({
-        phases: phasen,
-        tasks: liste.map((t) => ({ id: t.id, name: t.name, object: t.object, target: t.target, has_policy: false, stats: bilanz(t.id) })),
+      tasks: async () => ({
+        phases: phases,
+        tasks: taskList.map((t) => ({ id: t.id, name: t.name, object: t.object, target: t.target, has_policy: false, stats: summary(t.id) })),
       }),
-      status: async () => stand(),
-      laeufe: async () => ({ runs: laeufe.slice() }),
-      starten: async (id, automatik) => {
-        stand();
-        if (zustand !== 'bereit') return stand();
-        meldung = '';
-        neuerLauf(id);
-        auto = automatik ? { task_id: id, t0: Date.now(), count: 0, successes: 0, fails_in_row: 0, ende: null, naechster: 0 } : null;
-        return stand();
+      status: async () => snapshot(),
+      runs: async () => ({ runs: runs.slice() }),
+      start: async (id, autoMode) => {
+        snapshot();
+        if (state !== 'ready') return snapshot();
+        message = '';
+        newRun(id);
+        auto = autoMode ? { task_id: id, t0: Date.now(), count: 0, successes: 0, fails_in_row: 0, end: null, nextAt: 0 } : null;
+        return snapshot();
       },
-      stoppen: async () => {
-        stand();
-        if (zustand === 'laeuft') { eintragen('abgebrochen', null); zustand = 'bereit'; }
-        else if (zustand === 'wartet') { zustand = 'bereit'; }
+      stop: async () => {
+        snapshot();
+        if (state === 'running') { logRun('aborted', null); state = 'ready'; }
+        else if (state === 'waiting') { state = 'ready'; }
         auto = null;
-        return stand();
+        return snapshot();
       },
-      bewerten: async (ok) => { stand(); if (zustand === 'bewerten') { eintragen(ok ? 'erfolg' : 'fehlgriff', 'manuell'); zustand = 'bereit'; } return stand(); },
-      quittieren: async () => { if (zustand === 'stoerung') { zustand = 'bereit'; meldung = ''; } return stand(); },
+      rate: async (ok) => { snapshot(); if (state === 'rating') { logRun(ok ? 'success' : 'miss', 'manual'); state = 'ready'; } return snapshot(); },
+      acknowledge: async () => { if (state === 'fault') { state = 'ready'; message = ''; } return snapshot(); },
     };
   }
 
-  // ---------- Zustand der Oberfläche ----------
-  let api = echteApi;
-  let vorschau = false;
-  let aufgaben = [];
-  let phasen = [];
+  // ---------- Interface state ----------
+  let api = liveApi;
+  let preview = false;
+  let tasks = [];
+  let phases = [];
   let status = null;
-  let statusZeit = 0;
-  let gewaehlt = null;
-  let betriebsart = 'einzel';
-  let ansicht = 'bedienen';
-  let verbunden = true;
-  let hinweis = '';
-  let hinweisUhr = null;
-  let laeufe = [];
-  let filterAufgabe = 'alle';
-  let taktNr = 0;
-  let kachelStand = '';
-  let bilanzStand = '';
-  let auswertungStand = '';
+  let statusAt = 0;
+  let selected = null;
+  let runMode = 'single';
+  let view = 'operate';
+  let connected = true;
+  let notice = '';
+  let noticeTimer = null;
+  let runs = [];
+  let taskFilter = 'all';
+  let tickNo = 0;
+  let tilesKey = '';
+  let summaryKey = '';
+  let evaluationKey = '';
 
-  const aufgabe = (id) => aufgaben.find((t) => t.id === id) || null;
-  const zustand = () => (!verbunden ? 'offline' : status ? status.state : 'bereit');
-  const ziel = (t) => ZIEL[(t && t.target) || 'kiste'] || ZIEL.kiste;
+  const taskById = (id) => tasks.find((t) => t.id === id) || null;
+  const state = () => (!connected ? 'offline' : status ? status.state : 'ready');
+  const dest = (t) => DEST[(t && t.target) || 'box'] || DEST.box;
 
-  async function ladeAufgaben() {
-    const daten = await api.aufgaben();
-    aufgaben = daten.tasks;
-    if (!phasen.length) { phasen = daten.phases; baueAblauf(); }
+  async function loadTasks() {
+    const data = await api.tasks();
+    tasks = data.tasks;
+    if (!phases.length) { phases = data.phases; buildSequence(); }
+    if (data.logo && $('logo').hidden) { $('logo').src = 'logo'; $('logo').hidden = false; }
   }
-  async function ladeLaeufe() {
-    try { laeufe = (await api.laeufe()).runs; } catch (e) { /* alte Daten bleiben stehen */ }
-    zeichneAuswertung();
-  }
-
-  function zeigeHinweis(text) {
-    hinweis = text;
-    clearTimeout(hinweisUhr);
-    hinweisUhr = setTimeout(() => { hinweis = ''; zeichne(); }, 5000);
+  async function loadRuns() {
+    try { runs = (await api.runs()).runs; } catch (e) { /* keep the previous data */ }
+    drawEvaluation();
   }
 
-  async function tun(aktion) {
+  function showNotice(text) {
+    notice = text;
+    clearTimeout(noticeTimer);
+    noticeTimer = setTimeout(() => { notice = ''; draw(); }, 5000);
+  }
+
+  async function act(action) {
     try {
-      status = await aktion();
-      statusZeit = performance.now();
-      verbunden = true;
-      if (status.state === 'bereit') await ladeAufgaben();
+      status = await action();
+      statusAt = performance.now();
+      connected = true;
+      if (status.state === 'ready') await loadTasks();
     } catch (e) {
-      if (e.fachlich) zeigeHinweis(e.message); else verbunden = false;
+      if (e.isAppError) showNotice(e.message); else connected = false;
     }
-    zeichne();
-    if (ansicht === 'auswertung') ladeLaeufe();
+    draw();
+    if (view === 'evaluation') loadRuns();
   }
 
-  async function takt() {
-    taktNr += 1;
+  async function tick() {
+    tickNo += 1;
     try {
-      const vorher = status;
-      const neu = await api.status();
-      status = neu;
-      statusZeit = performance.now();
-      if (neu.task_id) gewaehlt = neu.task_id;
-      const zaehlerNeu = neu.auto ? neu.auto.count : -1;
-      const zaehlerAlt = vorher && vorher.auto ? vorher.auto.count : -1;
-      const gewechselt = vorher && vorher.state !== neu.state && (neu.state === 'bereit' || neu.state === 'stoerung');
-      if (!verbunden || gewechselt || zaehlerNeu !== zaehlerAlt) {
-        await ladeAufgaben();
-        if (ansicht === 'auswertung') ladeLaeufe();
+      const prev = status;
+      const next = await api.status();
+      status = next;
+      statusAt = performance.now();
+      if (next.task_id) selected = next.task_id;
+      const countNow = next.auto ? next.auto.count : -1;
+      const countBefore = prev && prev.auto ? prev.auto.count : -1;
+      const changed = prev && prev.state !== next.state && (next.state === 'ready' || next.state === 'fault');
+      if (!connected || changed || countNow !== countBefore) {
+        await loadTasks();
+        if (view === 'evaluation') loadRuns();
       }
-      verbunden = true;
+      connected = true;
     } catch (e) {
-      if (!e.fachlich) verbunden = false;
+      if (!e.isAppError) connected = false;
     }
-    zeichne();
-    if (ansicht === 'auswertung' && taktNr % 10 === 0) ladeLaeufe();
-    setTimeout(takt, 300);
+    draw();
+    if (view === 'evaluation' && tickNo % 10 === 0) loadRuns();
+    setTimeout(tick, 300);
   }
 
-  // ---------- Bedienen: Darstellung ----------
-  function teilSymbol(objekt) {
-    if (objekt && objekt.shape === 'plate') {
+  // ---------- Operate: rendering ----------
+  function partIcon(obj) {
+    if (obj && obj.shape === 'plate') {
       return '<svg viewBox="0 0 44 44" aria-hidden="true"><rect x="3" y="11" width="38" height="22" rx="5" fill="#AEB8C4"/><circle cx="12" cy="22" r="3" fill="#2D323B"/><circle cx="32" cy="22" r="3" fill="#2D323B"/></svg>';
     }
-    const farbe = (objekt && objekt.color) || '#8F98A6';
-    return '<svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="16" fill="' + farbe + '" stroke="rgba(255,255,255,0.75)" stroke-width="2"/></svg>';
+    const tone = (obj && obj.color) || '#8F98A6';
+    return '<svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="16" fill="' + tone + '" stroke="rgba(255,255,255,0.75)" stroke-width="2"/></svg>';
   }
 
-  function zeichneKacheln() {
-    const gesperrt = zustand() !== 'bereit';
-    const stand = JSON.stringify([aufgaben, gewaehlt, gesperrt]);
-    if (stand === kachelStand) return;
-    kachelStand = stand;
-    const feld = $('kacheln');
-    feld.textContent = '';
-    aufgaben.forEach((t) => {
+  function drawTiles() {
+    const locked = state() !== 'ready';
+    const snapshot = JSON.stringify([tasks, selected, locked]);
+    if (snapshot === tilesKey) return;
+    tilesKey = snapshot;
+    const host = $('tiles');
+    host.textContent = '';
+    tasks.forEach((t) => {
       const s = t.stats;
       const b = document.createElement('button');
       b.type = 'button';
-      b.className = 'kachel';
-      b.disabled = gesperrt;
-      b.setAttribute('aria-pressed', String(t.id === gewaehlt));
-      b.innerHTML = '<span class="bild">' + teilSymbol(t.object) + '</span><span class="name"></span><span class="wert"></span><span class="balken"><i></i></span>';
+      b.className = 'tile';
+      b.disabled = locked;
+      b.setAttribute('aria-pressed', String(t.id === selected));
+      b.innerHTML = '<span class="pic">' + partIcon(t.object) + '</span><span class="name"></span><span class="value"></span><span class="bar"><i></i></span>';
       b.querySelector('.name').textContent = t.name;
-      b.querySelector('.wert').textContent = s.runs ? prozent(s.rate) : 'neu';
-      b.querySelector('.balken i').style.width = (s.runs ? Math.round(s.rate * 100) : 0) + '%';
-      b.setAttribute('aria-label', t.name + (s.runs ? ', ' + Math.round(s.rate * 100) + ' Prozent abgelegt' : ', noch kein gewerteter Lauf'));
-      b.addEventListener('click', () => { gewaehlt = t.id; zeichne(); });
-      feld.appendChild(b);
+      b.querySelector('.value').textContent = s.runs ? percent(s.rate) : 'new';
+      b.querySelector('.bar i').style.width = (s.runs ? Math.round(s.rate * 100) : 0) + '%';
+      b.setAttribute('aria-label', t.name + (s.runs ? ', ' + Math.round(s.rate * 100) + ' percent placed' : ', no rated run yet'));
+      b.addEventListener('click', () => { selected = t.id; draw(); });
+      host.appendChild(b);
     });
   }
 
-  // Kleine Kurve: Erfolgsquote über die letzten gewerteten Läufe.
-  function kurve(letzte) {
-    const gewertet = letzte.filter(GEWERTET);
-    if (gewertet.length < 3) return '';
+  // Small curve: success rate over the most recent rated runs.
+  function spark(recent) {
+    const rated = recent.filter(isRated);
+    if (rated.length < 3) return '';
     const B = 300;
     const H = 58;
-    let gut = 0;
-    const punkte = gewertet.map((e, i) => {
-      if (e === 'erfolg') gut += 1;
-      const x = (i / (gewertet.length - 1)) * B;
-      const y = H - 4 - (gut / (i + 1)) * (H - 8);
+    let good = 0;
+    const dots = rated.map((e, i) => {
+      if (e === 'success') good += 1;
+      const x = (i / (rated.length - 1)) * B;
+      const y = H - 4 - (good / (i + 1)) * (H - 8);
       return x.toFixed(1) + ',' + y.toFixed(1);
     });
-    const ende = punkte[punkte.length - 1].split(',');
-    const linie = (y) => '<line x1="0" y1="' + y + '" x2="' + B + '" y2="' + y + '" stroke="#353B46" stroke-width="1" vector-effect="non-scaling-stroke"/>';
-    return '<div class="kurvenfeld"><div class="skala" aria-hidden="true"><span>100 %</span><span>50 %</span><span>0 %</span></div>'
-      + '<svg class="kurve" viewBox="0 0 ' + B + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="Verlauf der Erfolgsquote über die letzten ' + gewertet.length + ' gewerteten Läufe">'
-      + linie(4) + linie(H / 2) + linie(H - 4)
-      + '<polyline points="' + punkte.join(' ') + '" fill="none" stroke="#8BE04A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>'
-      + '<line x1="' + ende[0] + '" y1="' + ende[1] + '" x2="' + (Number(ende[0]) - 0.01) + '" y2="' + ende[1] + '" stroke="#8BE04A" stroke-width="9" stroke-linecap="round" vector-effect="non-scaling-stroke"/>'
+    const end = dots[dots.length - 1].split(',');
+    const hairline = (y) => '<line x1="0" y1="' + y + '" x2="' + B + '" y2="' + y + '" stroke="#353B46" stroke-width="1" vector-effect="non-scaling-stroke"/>';
+    return '<div class="sparkwrap"><div class="yaxis" aria-hidden="true"><span>100%</span><span>50%</span><span>0%</span></div>'
+      + '<svg class="spark" viewBox="0 0 ' + B + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="Success rate over the last ' + rated.length + ' rated runs">'
+      + hairline(4) + hairline(H / 2) + hairline(H - 4)
+      + '<polyline points="' + dots.join(' ') + '" fill="none" stroke="#8BE04A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>'
+      + '<line x1="' + end[0] + '" y1="' + end[1] + '" x2="' + (Number(end[0]) - 0.01) + '" y2="' + end[1] + '" stroke="#8BE04A" stroke-width="9" stroke-linecap="round" vector-effect="non-scaling-stroke"/>'
       + '</svg></div>';
   }
 
-  function zeichneBilanz() {
-    const t = aufgabe(gewaehlt);
-    const stand = JSON.stringify(t);
-    if (stand === bilanzStand) return;
-    bilanzStand = stand;
-    const feld = $('bilanz');
+  function drawSummary() {
+    const t = taskById(selected);
+    const snapshot = JSON.stringify(t);
+    if (snapshot === summaryKey) return;
+    summaryKey = snapshot;
+    const host = $('summary');
     if (!t) {
-      feld.innerHTML = '<h2>Erfolgsquote</h2><p class="leer">Wähle eine Aufgabe, dann steht hier ihre Erfolgsquote.</p>';
+      host.innerHTML = '<h2>Success rate</h2><p class="empty">Choose a task to see its success rate here.</p>';
       return;
     }
     const s = t.stats;
     if (!s.last.length) {
-      feld.innerHTML = '<h2>Erfolgsquote</h2><p class="leer">Für diese Aufgabe gibt es noch keinen Lauf. Im Einzellauf gibst du nach jedem Lauf an, ob das Teil abgelegt wurde. Daraus entsteht die Erfolgsquote.</p>';
+      host.innerHTML = '<h2>Success rate</h2><p class="empty">This task has no runs yet. In single-run mode you confirm after every run whether the part was placed. The success rate is built from these answers.</p>';
       return;
     }
-    let html = '<h2>Erfolgsquote</h2><div class="zahlen">';
-    html += '<div class="gross"><b>' + (s.runs ? prozent(s.rate) : '–') + '</b></div>';
-    html += '<div><b>' + s.successes + ' / ' + s.runs + '</b><span>abgelegt</span></div>';
-    html += '<div><b>' + s.aborted + '</b><span>abgebrochen</span></div>';
+    let html = '<h2>Success rate</h2><div class="figures">';
+    html += '<div class="big"><b>' + (s.runs ? percent(s.rate) : '–') + '</b></div>';
+    html += '<div><b>' + s.successes + ' / ' + s.runs + '</b><span>placed</span></div>';
+    html += '<div><b>' + s.aborted + '</b><span>aborted</span></div>';
     html += '</div>';
-    html += '<div class="punkte" aria-hidden="true">' + s.last.map((e) => '<i data-e="' + e + '"></i>').join('') + '</div>';
-    html += '<p class="legende">Letzte ' + s.last.length + (s.last.length === 1 ? ' Lauf' : ' Läufe') + ': Kreis abgelegt, Quadrat Fehlgriff, leer abgebrochen</p>';
-    html += kurve(s.last);
-    feld.innerHTML = html;
+    html += '<div class="dots" aria-hidden="true">' + s.last.map((e) => '<i data-e="' + e + '"></i>').join('') + '</div>';
+    html += '<p class="legend">Last ' + s.last.length + (s.last.length === 1 ? ' run' : ' runs') + ': circle placed, square missed, empty aborted</p>';
+    html += spark(s.last);
+    host.innerHTML = html;
   }
 
-  function zeichneKopf() {
-    const z = zustand();
+  function drawTopbar() {
+    const z = state();
     const auto = status && status.auto;
-    const lampe = { bereit: '', laeuft: 'gruen', wartet: 'gruen', bewerten: 'gelb', stoerung: 'rot', offline: 'rot' }[z] || '';
-    let text = { bereit: 'Bereit', laeuft: 'Läuft', wartet: 'Automatik wartet auf Teil', bewerten: 'Wartet auf Bewertung', stoerung: 'Störung', offline: 'Keine Verbindung' }[z] || z;
-    if (z === 'laeuft' && auto) text = 'Automatik läuft';
-    $('lampe').dataset.farbe = lampe;
-    $('zustandText').textContent = text;
-    $('modus').textContent = status ? status.mode_label : '';
+    const lamp = { ready: '', running: 'green', waiting: 'green', rating: 'yellow', fault: 'red', offline: 'red' }[z] || '';
+    let text = { ready: 'Ready', running: 'Running', waiting: 'Automatic mode waiting for part', rating: 'Waiting for rating', fault: 'Fault', offline: 'No connection' }[z] || z;
+    if (z === 'running' && auto) text = 'Automatic mode running';
+    $('lamp').dataset.tone = lamp;
+    $('stateText').textContent = text;
+    $('mode').textContent = status ? status.mode_label : '';
   }
 
-  function zeichneBetriebsart() {
-    const z = zustand();
-    const moeglich = !status || status.auto_available;
-    if (status && status.auto) betriebsart = 'auto';
-    if (!moeglich) betriebsart = 'einzel';
-    $('artEinzel').setAttribute('aria-pressed', String(betriebsart === 'einzel'));
-    $('artAuto').setAttribute('aria-pressed', String(betriebsart === 'auto'));
-    $('artEinzel').disabled = z !== 'bereit';
-    $('artAuto').disabled = z !== 'bereit' || !moeglich;
+  function drawRunMode() {
+    const z = state();
+    const allowed = !status || status.auto_available;
+    if (status && status.auto) runMode = 'auto';
+    if (!allowed) runMode = 'single';
+    $('modeSingle').setAttribute('aria-pressed', String(runMode === 'single'));
+    $('modeAuto').setAttribute('aria-pressed', String(runMode === 'auto'));
+    $('modeSingle').disabled = z !== 'ready';
+    $('modeAuto').disabled = z !== 'ready' || !allowed;
   }
 
-  function zeichneWerte() {
+  function drawValues() {
     const auto = status && status.auto;
-    const feld = $('werte');
-    if (!verbunden || !auto) { feld.hidden = true; return; }
+    const host = $('values');
+    if (!connected || !auto) { host.hidden = true; return; }
     const max = status.auto_max_fails;
-    feld.hidden = false;
-    feld.innerHTML = '<span class="chip"><b>' + auto.successes + '</b> von ' + auto.count + ' abgelegt</span>'
-      + '<span class="chip">Takt <b>' + (auto.cycle_s ? komma(auto.cycle_s) + ' s' : '–') + '</b></span>'
-      + '<span class="chip"><b>' + auto.fails_in_row + '</b> von ' + max + ' Fehlgriffen in Folge</span>';
+    host.hidden = false;
+    host.innerHTML = '<span class="chip"><b>' + auto.successes + '</b> of ' + auto.count + ' placed</span>'
+      + '<span class="chip">Cycle <b>' + (auto.cycle_s ? oneDecimal(auto.cycle_s) + ' s' : '–') + '</b></span>'
+      + '<span class="chip"><b>' + auto.fails_in_row + '</b> of ' + max + ' misses in a row</span>';
   }
 
-  function zeichneBedienung() {
-    const z = zustand();
-    const t = aufgabe(gewaehlt);
+  function drawActions() {
+    const z = state();
+    const t = taskById(selected);
     const auto = status && status.auto;
     const max = status ? status.auto_max_fails : 3;
-    let titel = '';
+    let title = '';
     let text = '';
     if (z === 'offline') {
-      titel = 'Keine Verbindung zum Steuerdienst';
-      text = 'Läuft der Rechner, und ist das iPad im selben WLAN?';
-    } else if (z === 'stoerung') {
-      titel = 'Störung';
-      text = (status && status.message) || 'Der Lauf wurde wegen eines Fehlers beendet.';
-    } else if (z === 'bewerten') {
-      titel = ziel(t).frage;
+      title = 'No connection to the control service';
+      text = 'Is the computer running, and is the iPad on the same Wi-Fi?';
+    } else if (z === 'fault') {
+      title = 'Fault';
+      text = (status && status.message) || 'The run ended because of an error.';
+    } else if (z === 'rating') {
+      title = dest(t).question;
       text = t ? t.name : '';
-    } else if (z === 'laeuft') {
-      titel = t ? t.name : 'Aufgabe läuft';
-      text = auto ? 'Automatik, Lauf ' + (auto.count + 1) + ': ' + (status.phase || '') : (status.phase || '');
-    } else if (z === 'wartet') {
-      titel = t ? t.name : 'Automatik';
-      text = 'Automatik wartet auf das nächste Teil';
+    } else if (z === 'running') {
+      title = t ? t.name : 'Task running';
+      text = auto ? 'Automatic mode, run ' + (auto.count + 1) + ': ' + (status.phase || '') : (status.phase || '');
+    } else if (z === 'waiting') {
+      title = t ? t.name : 'Automatic mode';
+      text = 'Automatic mode is waiting for the next part';
     } else if (t) {
-      titel = t.name;
-      text = betriebsart === 'auto'
-        ? 'Automatik legt Teile ab, bis du stoppst oder ' + max + ' Fehlgriffe in Folge auftreten'
-        : 'Bereit zum Start';
+      title = t.name;
+      text = runMode === 'auto'
+        ? 'Automatic mode keeps placing parts until you stop it or ' + max + ' misses occur in a row'
+        : 'Ready to start';
     } else {
-      titel = 'Wähle eine Aufgabe';
-      text = ansicht === 'auswertung' ? 'Zum Starten wechselst du in den Bereich Bedienen' : '';
+      title = 'Choose a task';
+      text = view === 'evaluation' ? 'Switch to Operate to start a run' : '';
     }
-    if (hinweis) text = hinweis;
-    $('meldungTitel').textContent = titel;
-    $('meldungText').textContent = text;
+    if (notice) text = notice;
+    $('messageTitle').textContent = title;
+    $('messageText').textContent = text;
 
-    $('btnStart').hidden = !(z === 'bereit' || z === 'offline');
-    $('btnStart').disabled = !(z === 'bereit' && t);
-    $('btnStart').textContent = betriebsart === 'auto' ? 'Automatik starten' : 'Starten';
-    $('btnJa').hidden = $('btnNein').hidden = z !== 'bewerten';
-    $('btnQuit').hidden = z !== 'stoerung';
+    $('btnStart').hidden = !(z === 'ready' || z === 'offline');
+    $('btnStart').disabled = !(z === 'ready' && t);
+    $('btnStart').textContent = runMode === 'auto' ? 'Start automatic mode' : 'Start';
+    $('btnYes').hidden = $('btnNo').hidden = z !== 'rating';
+    $('btnAck').hidden = z !== 'fault';
   }
 
-  function baueAblauf() {
-    const feld = $('ablauf');
-    feld.textContent = '';
-    phasen.forEach((ph, i) => {
-      const ende = i + 1 < phasen.length ? phasen[i + 1].start : 1;
+  function buildSequence() {
+    const host = $('sequence');
+    host.textContent = '';
+    phases.forEach((ph, i) => {
+      const end = i + 1 < phases.length ? phases[i + 1].start : 1;
       const d = document.createElement('div');
-      d.className = 'schritt';
-      d.style.flex = String(Math.round((ende - ph.start) * 100));
-      d.innerHTML = '<div class="spur"><div class="fuell"></div></div><span></span>';
+      d.className = 'step';
+      d.style.flex = String(Math.round((end - ph.start) * 100));
+      d.innerHTML = '<div class="track"><div class="meter"></div></div><span></span>';
       d.querySelector('span').textContent = ph.name;
-      feld.appendChild(d);
+      host.appendChild(d);
     });
   }
 
-  function zeichneAblauf(p, aktiv) {
-    const teile = $('ablauf').children;
-    phasen.forEach((ph, i) => {
-      const ende = i + 1 < phasen.length ? phasen[i + 1].start : 1;
-      const anteil = aktiv ? Math.max(0, Math.min(1, (p - ph.start) / (ende - ph.start))) : 0;
-      teile[i].querySelector('.fuell').style.width = (anteil * 100).toFixed(1) + '%';
-      teile[i].dataset.aktiv = aktiv && p >= ph.start && p < ende ? '1' : '0';
+  function drawSequence(p, active) {
+    const steps = $('sequence').children;
+    phases.forEach((ph, i) => {
+      const end = i + 1 < phases.length ? phases[i + 1].start : 1;
+      const share = active ? Math.max(0, Math.min(1, (p - ph.start) / (end - ph.start))) : 0;
+      steps[i].querySelector('.meter').style.width = (share * 100).toFixed(1) + '%';
+      steps[i].dataset.active = active && p >= ph.start && p < end ? '1' : '0';
     });
   }
 
-  function zeichneSicht() {
-    const kameras = (status && status.cameras) || [];
-    const bild = $('kamera');
-    if (kameras.length) {
-      const quelle = 'api/camera/' + encodeURIComponent(kameras[0]);
-      if (bild.getAttribute('src') !== quelle) bild.src = quelle;
-      bild.hidden = false;
+  function drawStage() {
+    const cameras = (status && status.cameras) || [];
+    const pic = $('camera');
+    if (cameras.length) {
+      const source = 'api/camera/' + encodeURIComponent(cameras[0]);
+      if (pic.getAttribute('src') !== source) pic.src = source;
+      pic.hidden = false;
       $('sim').setAttribute('hidden', '');
-      $('quelle').textContent = 'Kamera ' + kameras[0];
+      $('source').textContent = 'Camera ' + cameras[0];
     } else {
-      bild.hidden = true;
+      pic.hidden = true;
       $('sim').removeAttribute('hidden');
-      $('quelle').textContent = 'Simulation';
+      $('source').textContent = 'Simulation';
     }
   }
 
-  function zeichneAnsicht() {
-    $('ansichtBedienen').hidden = ansicht !== 'bedienen';
-    $('ansichtAuswertung').hidden = ansicht !== 'auswertung';
-    if (ansicht === 'bedienen') { $('navBedienen').setAttribute('aria-current', 'page'); $('navAuswertung').removeAttribute('aria-current'); }
-    else { $('navAuswertung').setAttribute('aria-current', 'page'); $('navBedienen').removeAttribute('aria-current'); }
+  function drawView() {
+    $('viewOperate').hidden = view !== 'operate';
+    $('viewEvaluation').hidden = view !== 'evaluation';
+    if (view === 'operate') { $('navOperate').setAttribute('aria-current', 'page'); $('navEvaluation').removeAttribute('aria-current'); }
+    else { $('navEvaluation').setAttribute('aria-current', 'page'); $('navOperate').removeAttribute('aria-current'); }
   }
 
-  function zeichne() {
-    zeichneAnsicht();
-    zeichneKopf();
-    zeichneBetriebsart();
-    zeichneKacheln();
-    zeichneBilanz();
-    zeichneWerte();
-    zeichneBedienung();
-    zeichneSicht();
+  function draw() {
+    drawView();
+    drawTopbar();
+    drawRunMode();
+    drawTiles();
+    drawSummary();
+    drawValues();
+    drawActions();
+    drawStage();
   }
 
-  // ---------- Simulation des Arms (Draufsicht) ----------
-  const BASIS = { x: 320, y: 372 };
+  // ---------- Arm simulation (top view) ----------
+  const BASE = { x: 320, y: 372 };
   const L1 = 165;
   const L2 = 150;
-  const RUHE = { x: 320, y: 205 };
-  const AUFNAHME = { x: 170, y: 150 };
-  const ABLAGE = { x: 480, y: 140 };
-  const weich = (t) => t * t * (3 - 2 * t);
-  const zwischen = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
-  const grenze = (v) => Math.max(0, Math.min(1, v));
+  const REST = { x: 320, y: 205 };
+  const PICK = { x: 170, y: 150 };
+  const PLACE = { x: 480, y: 140 };
+  const smooth = (t) => t * t * (3 - 2 * t);
+  const lerp = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+  const clamp = (v) => Math.max(0, Math.min(1, v));
 
-  function greifpunkt(p) {
-    if (p < 0.25) return zwischen(RUHE, AUFNAHME, weich(p / 0.25));
-    if (p < 0.40) return AUFNAHME;
-    if (p < 0.75) return zwischen(AUFNAHME, ABLAGE, weich((p - 0.40) / 0.35));
-    if (p < 0.90) return ABLAGE;
-    return zwischen(ABLAGE, RUHE, weich((p - 0.90) / 0.10));
+  function gripPoint(p) {
+    if (p < 0.25) return lerp(REST, PICK, smooth(p / 0.25));
+    if (p < 0.40) return PICK;
+    if (p < 0.75) return lerp(PICK, PLACE, smooth((p - 0.40) / 0.35));
+    if (p < 0.90) return PLACE;
+    return lerp(PLACE, REST, smooth((p - 0.90) / 0.10));
   }
-  function oeffnung(p) {
+  function opening(p) {
     if (p < 0.28) return 1;
     if (p < 0.38) return 1 - (p - 0.28) / 0.10;
     if (p < 0.78) return 0;
     if (p < 0.86) return (p - 0.78) / 0.08;
     return 1;
   }
-  function setze(el, x1, y1, x2, y2) {
+  function setLine(el, x1, y1, x2, y2) {
     el.setAttribute('x1', x1.toFixed(1)); el.setAttribute('y1', y1.toFixed(1));
     el.setAttribute('x2', x2.toFixed(1)); el.setAttribute('y2', y2.toFixed(1));
   }
 
-  let zielForm = '';
-  function zeichneZiel(art) {
-    if (art === zielForm) return;
-    zielForm = art;
-    $('zielName').textContent = (ZIEL[art] || ZIEL.kiste).name;
-    if (art === 'palette') {
-      let bretter = '';
-      for (let i = 0; i < 5; i += 1) bretter += '<rect x="' + (422 + i * 24) + '" y="88" width="20" height="104" rx="3" fill="#3A404B"/>';
-      $('ziel').innerHTML = '<rect x="418" y="100" width="124" height="10" rx="2" fill="#2A2F37"/><rect x="418" y="170" width="124" height="10" rx="2" fill="#2A2F37"/>' + bretter
+  let destShape = '';
+  function drawDest(kind) {
+    if (kind === destShape) return;
+    destShape = kind;
+    $('destName').textContent = (DEST[kind] || DEST.box).name;
+    if (kind === 'pallet') {
+      let boards = '';
+      for (let i = 0; i < 5; i += 1) boards += '<rect x="' + (422 + i * 24) + '" y="88" width="20" height="104" rx="3" fill="#3A404B"/>';
+      $('dest').innerHTML = '<rect x="418" y="100" width="124" height="10" rx="2" fill="#2A2F37"/><rect x="418" y="170" width="124" height="10" rx="2" fill="#2A2F37"/>' + boards
         + '<rect x="418" y="84" width="124" height="112" rx="6" fill="none" stroke="#AAB3C0" stroke-width="2"/>';
     } else {
-      $('ziel').innerHTML = '<rect x="425" y="90" width="110" height="100" rx="14" fill="#23272E" stroke="#AAB3C0" stroke-width="2"/><rect x="436" y="101" width="88" height="78" rx="8" fill="#15181C"/>';
+      $('dest').innerHTML = '<rect x="425" y="90" width="110" height="100" rx="14" fill="#23272E" stroke="#AAB3C0" stroke-width="2"/><rect x="436" y="101" width="88" height="78" rx="8" fill="#15181C"/>';
     }
   }
 
-  let teilForm = '';
-  function zeichneTeil(objekt, ort) {
-    const g = $('teil');
-    const form = JSON.stringify(objekt || {});
-    if (form !== teilForm) {
-      teilForm = form;
-      if (objekt && objekt.shape === 'plate') {
+  let partShape = '';
+  function drawPart(obj, pos) {
+    const g = $('part');
+    const form = JSON.stringify(obj || {});
+    if (form !== partShape) {
+      partShape = form;
+      if (obj && obj.shape === 'plate') {
         g.innerHTML = '<rect x="-23" y="-14" width="46" height="28" rx="5" fill="#AEB8C4" stroke="#1A1D22" stroke-width="1.5"/><circle cx="-12" cy="0" r="3" fill="#1A1D22"/><circle cx="12" cy="0" r="3" fill="#1A1D22"/>';
-      } else if (objekt) {
-        g.innerHTML = '<circle r="14" fill="' + (objekt.color || '#8F98A6') + '" stroke="rgba(255,255,255,0.8)" stroke-width="2"/>';
+      } else if (obj) {
+        g.innerHTML = '<circle r="14" fill="' + (obj.color || '#8F98A6') + '" stroke="rgba(255,255,255,0.8)" stroke-width="2"/>';
       } else {
         g.innerHTML = '';
       }
     }
-    g.setAttribute('transform', 'translate(' + ort.x.toFixed(1) + ' ' + ort.y.toFixed(1) + ')');
+    g.setAttribute('transform', 'translate(' + pos.x.toFixed(1) + ' ' + pos.y.toFixed(1) + ')');
   }
 
-  let anzeige = 0;
-  function bild() {
-    const z = zustand();
-    let soll = 0;
-    if (status && z === 'laeuft') {
-      const dauer = status.duration_s || 8;
-      soll = Math.min(1, status.progress + (performance.now() - statusZeit) / 1000 / dauer);
-    } else if (z === 'bewerten') {
-      soll = 1;
+  let shown = 0;
+  function animate() {
+    const z = state();
+    let goal = 0;
+    if (status && z === 'running') {
+      const duration = status.duration_s || 8;
+      goal = Math.min(1, status.progress + (performance.now() - statusAt) / 1000 / duration);
+    } else if (z === 'rating') {
+      goal = 1;
     }
-    if (z === 'laeuft' && soll >= anzeige) anzeige += (soll - anzeige) * 0.3; else anzeige = soll;
-    const p = anzeige;
+    if (z === 'running' && goal >= shown) shown += (goal - shown) * 0.3; else shown = goal;
+    const p = shown;
 
-    const t = greifpunkt(p);
-    const dx = t.x - BASIS.x;
-    const dy = t.y - BASIS.y;
+    const t = gripPoint(p);
+    const dx = t.x - BASE.x;
+    const dy = t.y - BASE.y;
     const d = Math.min(Math.hypot(dx, dy), L1 + L2 - 1);
-    const winkel = Math.atan2(dy, dx) - Math.acos(Math.max(-1, Math.min(1, (L1 * L1 + d * d - L2 * L2) / (2 * L1 * d))));
-    const e = { x: BASIS.x + L1 * Math.cos(winkel), y: BASIS.y + L1 * Math.sin(winkel) };
-    const laenge = Math.hypot(t.x - e.x, t.y - e.y) || 1;
-    const r = { x: (t.x - e.x) / laenge, y: (t.y - e.y) / laenge };
+    const angle = Math.atan2(dy, dx) - Math.acos(Math.max(-1, Math.min(1, (L1 * L1 + d * d - L2 * L2) / (2 * L1 * d))));
+    const e = { x: BASE.x + L1 * Math.cos(angle), y: BASE.y + L1 * Math.sin(angle) };
+    const len = Math.hypot(t.x - e.x, t.y - e.y) || 1;
+    const r = { x: (t.x - e.x) / len, y: (t.y - e.y) / len };
     const n = { x: -r.y, y: r.x };
     const w = { x: t.x - r.x * 22, y: t.y - r.y * 22 };
-    const spalt = 16 + 10 * oeffnung(p);
+    const jawGap = 16 + 10 * opening(p);
 
-    setze($('glied1'), BASIS.x, BASIS.y, e.x, e.y);
-    setze($('glied2'), e.x, e.y, w.x, w.y);
-    setze($('hand'), w.x + n.x * spalt, w.y + n.y * spalt, w.x - n.x * spalt, w.y - n.y * spalt);
-    setze($('backe1'), w.x + n.x * spalt, w.y + n.y * spalt, t.x + r.x * 12 + n.x * spalt, t.y + r.y * 12 + n.y * spalt);
-    setze($('backe2'), w.x - n.x * spalt, w.y - n.y * spalt, t.x + r.x * 12 - n.x * spalt, t.y + r.y * 12 - n.y * spalt);
-    $('ellbogen').setAttribute('cx', e.x.toFixed(1));
-    $('ellbogen').setAttribute('cy', e.y.toFixed(1));
+    setLine($('link1'), BASE.x, BASE.y, e.x, e.y);
+    setLine($('link2'), e.x, e.y, w.x, w.y);
+    setLine($('hand'), w.x + n.x * jawGap, w.y + n.y * jawGap, w.x - n.x * jawGap, w.y - n.y * jawGap);
+    setLine($('jaw1'), w.x + n.x * jawGap, w.y + n.y * jawGap, t.x + r.x * 12 + n.x * jawGap, t.y + r.y * 12 + n.y * jawGap);
+    setLine($('jaw2'), w.x - n.x * jawGap, w.y - n.y * jawGap, t.x + r.x * 12 - n.x * jawGap, t.y + r.y * 12 - n.y * jawGap);
+    $('elbow').setAttribute('cx', e.x.toFixed(1));
+    $('elbow').setAttribute('cy', e.y.toFixed(1));
 
-    const aktiv = status && (z === 'laeuft' || z === 'bewerten');
-    const gezeigt = aufgabe(status && status.task_id ? status.task_id : gewaehlt);
-    zeichneZiel((gezeigt && gezeigt.target) || 'kiste');
-    let ort = AUFNAHME;
-    let sichtbar = z !== 'wartet';   // zwischen zwei Automatik-Läufen liegt noch kein Teil bereit
-    if (aktiv && status.hint === 'fehlgriff') {
-      const k = grenze((p - 0.30) / 0.10);
-      ort = { x: AUFNAHME.x + 14 * k, y: AUFNAHME.y + 9 * k };
-    } else if (aktiv && p >= 0.38) {
-      ort = p < 0.82 ? t : ABLAGE;
+    const active = status && (z === 'running' || z === 'rating');
+    const visibleTask = taskById(status && status.task_id ? status.task_id : selected);
+    drawDest((visibleTask && visibleTask.target) || 'box');
+    let pos = PICK;
+    let visible = z !== 'waiting';   // between two automatic runs no part is waiting yet
+    if (active && status.hint === 'miss') {
+      const k = clamp((p - 0.30) / 0.10);
+      pos = { x: PICK.x + 14 * k, y: PICK.y + 9 * k };
+    } else if (active && p >= 0.38) {
+      pos = p < 0.82 ? t : PLACE;
     }
-    zeichneTeil(gezeigt && sichtbar ? gezeigt.object : null, ort);
-    zeichneAblauf(p, z === 'laeuft');
+    drawPart(visibleTask && visible ? visibleTask.object : null, pos);
+    drawSequence(p, z === 'running');
 
-    requestAnimationFrame(bild);
+    requestAnimationFrame(animate);
   }
 
-  // ---------- Auswertung ----------
-  function zeitText(isoText) {
+  // ---------- Evaluation ----------
+  function timeText(isoText) {
     const d = new Date(isoText);
     if (isNaN(d)) return isoText;
-    const zwei = (n) => String(n).padStart(2, '0');
-    const heute = new Date();
-    const uhr = zwei(d.getHours()) + ':' + zwei(d.getMinutes()) + ':' + zwei(d.getSeconds());
-    const gleicherTag = d.toDateString() === heute.toDateString();
-    return gleicherTag ? uhr : zwei(d.getDate()) + '.' + zwei(d.getMonth() + 1) + '. ' + uhr;
+    const two = (n) => String(n).padStart(2, '0');
+    const today = new Date();
+    const clock = two(d.getHours()) + ':' + two(d.getMinutes()) + ':' + two(d.getSeconds());
+    const sameDay = d.toDateString() === today.toDateString();
+    return sameDay ? clock : two(d.getMonth() + 1) + '-' + two(d.getDate()) + ' ' + clock;
   }
 
-  function zeichneFilter() {
-    const feld = $('filter');
-    feld.textContent = '';
-    const knopf = (id, text) => {
+  function drawFilter() {
+    const host = $('filter');
+    host.textContent = '';
+    const addButton = (id, text) => {
       const b = document.createElement('button');
       b.type = 'button';
       b.textContent = text;
-      b.setAttribute('aria-pressed', String(filterAufgabe === id));
-      b.addEventListener('click', () => { filterAufgabe = id; auswertungStand = ''; zeichneAuswertung(); });
-      feld.appendChild(b);
+      b.setAttribute('aria-pressed', String(taskFilter === id));
+      b.addEventListener('click', () => { taskFilter = id; evaluationKey = ''; drawEvaluation(); });
+      host.appendChild(b);
     };
-    knopf('alle', 'Alle Aufgaben');
-    aufgaben.forEach((t) => knopf(t.id, t.name));
+    addButton('all', 'All tasks');
+    tasks.forEach((t) => addButton(t.id, t.name));
   }
 
-  function zeichneKennzahlen(auswahl, gewertet) {
-    const gut = gewertet.filter((l) => l.outcome === 'erfolg').length;
-    const dauer = gewertet.length ? gewertet.reduce((s, l) => s + l.duration_s, 0) / gewertet.length : null;
-    const automatisch = gewertet.filter((l) => l.rated_by === 'automatisch').length;
-    const abgebrochen = auswahl.filter((l) => l.outcome === 'abgebrochen').length;
-    const stoerung = auswahl.filter((l) => l.outcome === 'stoerung').length;
-    const kacheln = [
-      ['Gewertete Läufe', String(gewertet.length), automatisch + ' automatisch, ' + (gewertet.length - automatisch) + ' von Hand bewertet'],
-      ['Erfolgsquote', gewertet.length ? prozent(gut / gewertet.length) : '–', gut + ' von ' + gewertet.length + ' abgelegt'],
-      ['Dauer je Lauf', dauer === null ? '–' : komma(dauer) + ' s', 'Mittelwert der gewerteten Läufe'],
-      ['Nicht gewertet', String(abgebrochen + stoerung), abgebrochen + ' abgebrochen, ' + stoerung + (stoerung === 1 ? ' Störung' : ' Störungen')],
+  function drawKpis(selection, rated) {
+    const good = rated.filter((l) => l.outcome === 'success').length;
+    const duration = rated.length ? rated.reduce((s, l) => s + l.duration_s, 0) / rated.length : null;
+    const automatic = rated.filter((l) => l.rated_by === 'automatic').length;
+    const aborted = selection.filter((l) => l.outcome === 'aborted').length;
+    const fault = selection.filter((l) => l.outcome === 'fault').length;
+    const tiles = [
+      ['Rated runs', String(rated.length), automatic + ' automatic, ' + (rated.length - automatic) + ' rated by hand'],
+      ['Success rate', rated.length ? percent(good / rated.length) : '–', good + ' of ' + rated.length + ' placed'],
+      ['Time per run', duration === null ? '–' : oneDecimal(duration) + ' s', 'Mean of the rated runs'],
+      ['Not rated', String(aborted + fault), aborted + ' aborted, ' + fault + (fault === 1 ? ' fault' : ' faults')],
     ];
-    const feld = $('kennzahlen');
-    feld.textContent = '';
-    kacheln.forEach((k) => {
+    const host = $('kpis');
+    host.textContent = '';
+    tiles.forEach((k) => {
       const d = document.createElement('div');
-      d.className = 'karte kennzahl';
+      d.className = 'card kpi';
       d.innerHTML = '<h2></h2><b></b><small></small>';
       d.querySelector('h2').textContent = k[0];
       d.querySelector('b').textContent = k[1];
       d.querySelector('small').textContent = k[2];
-      feld.appendChild(d);
+      host.appendChild(d);
     });
   }
 
-  // Liniendiagramm mit Fadenkreuz: gleitende Erfolgsquote über die gewerteten Läufe.
-  let verlaufDaten = [];
-  let verlaufMass = '';
-  function zeichneVerlauf(gewertet) {
-    const feld = $('plotVerlauf');
-    verlaufDaten = gewertet;
-    verlaufMass = feld.clientWidth + 'x' + feld.clientHeight;
-    feld.textContent = '';
-    const n = gewertet.length;
+  // Line chart with crosshair: rolling success rate over the rated runs.
+  let trendData = [];
+  let trendSize = '';
+  function drawTrend(rated) {
+    const host = $('plotTrend');
+    trendData = rated;
+    trendSize = host.clientWidth + 'x' + host.clientHeight;
+    host.textContent = '';
+    const n = rated.length;
     if (n < 2) {
       const p = document.createElement('p');
-      p.className = 'leer';
-      p.textContent = 'Für einen Verlauf braucht es mindestens zwei gewertete Läufe.';
-      feld.appendChild(p);
+      p.className = 'empty';
+      p.textContent = 'A trend needs at least two rated runs.';
+      host.appendChild(p);
       return;
     }
-    const FENSTER = 10;
-    const werte = gewertet.map((l, i) => {
-      const ab = Math.max(0, i - FENSTER + 1);
-      const teil = gewertet.slice(ab, i + 1);
-      const gut = teil.filter((x) => x.outcome === 'erfolg').length;
-      return { anteil: gut / teil.length, gut: gut, von: teil.length, lauf: l };
+    const WINDOW = 10;
+    const values = rated.map((l, i) => {
+      const from = Math.max(0, i - WINDOW + 1);
+      const part = rated.slice(from, i + 1);
+      const good = part.filter((x) => x.outcome === 'success').length;
+      return { share: good / part.length, good: good, outOf: part.length, run: l };
     });
-    const B = Math.max(260, feld.clientWidth);
-    const H = feld.clientHeight || 210;
+    const B = Math.max(260, host.clientWidth);
+    const H = host.clientHeight || 210;
     const R = { l: 46, r: 54, o: 10, u: 34 };
     const x = (i) => R.l + (i / (n - 1)) * (B - R.l - R.r);
     const y = (a) => R.o + (1 - a) * (H - R.o - R.u);
     const ns = 'http://www.w3.org/2000/svg';
-    const neu = (name, attrs, text) => {
+    const make = (name, attrs, text) => {
       const el = document.createElementNS(ns, name);
       Object.keys(attrs).forEach((k) => el.setAttribute(k, attrs[k]));
       if (text !== undefined) el.textContent = text;
       return el;
     };
-    const svg = neu('svg', { viewBox: '0 0 ' + B + ' ' + H, role: 'img', tabindex: '0',
-      'aria-label': 'Gleitende Erfolgsquote über ' + n + ' gewertete Läufe, zuletzt ' + prozent(werte[n - 1].anteil) + '. Mit den Pfeiltasten einzelne Läufe ablesen.' });
+    const svg = make('svg', { viewBox: '0 0 ' + B + ' ' + H, role: 'img', tabindex: '0',
+      'aria-label': 'Rolling success rate over ' + n + ' rated runs, most recently ' + percent(values[n - 1].share) + '. Use the arrow keys to read single runs.' });
     [0, 0.5, 1].forEach((a) => {
-      svg.appendChild(neu('line', { x1: R.l, x2: B - R.r, y1: y(a), y2: y(a), stroke: a === 0 ? '#4A515E' : '#323741', 'stroke-width': 1 }));
-      svg.appendChild(neu('text', { x: R.l - 10, y: y(a) + 4, 'text-anchor': 'end' }, prozent(a)));
+      svg.appendChild(make('line', { x1: R.l, x2: B - R.r, y1: y(a), y2: y(a), stroke: a === 0 ? '#4A515E' : '#323741', 'stroke-width': 1 }));
+      svg.appendChild(make('text', { x: R.l - 10, y: y(a) + 4, 'text-anchor': 'end' }, percent(a)));
     });
-    const marken = n <= 6 ? werte.map((w, i) => i) : [0, Math.round((n - 1) / 2), n - 1];
-    marken.forEach((i) => svg.appendChild(neu('text', { x: x(i), y: H - 14, 'text-anchor': 'middle' }, String(i + 1))));
-    svg.appendChild(neu('text', { x: B - R.r, y: H, 'text-anchor': 'end' }, 'Nummer des gewerteten Laufs'));
-    svg.appendChild(neu('polyline', { points: werte.map((w, i) => x(i).toFixed(1) + ',' + y(w.anteil).toFixed(1)).join(' '),
+    const ticks = n <= 6 ? values.map((w, i) => i) : [0, Math.round((n - 1) / 2), n - 1];
+    ticks.forEach((i) => svg.appendChild(make('text', { x: x(i), y: H - 14, 'text-anchor': 'middle' }, String(i + 1))));
+    svg.appendChild(make('text', { x: B - R.r, y: H, 'text-anchor': 'end' }, 'Rated run number'));
+    svg.appendChild(make('polyline', { points: values.map((w, i) => x(i).toFixed(1) + ',' + y(w.share).toFixed(1)).join(' '),
       fill: 'none', stroke: '#8BE04A', 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
-    const letzter = werte[n - 1];
-    svg.appendChild(neu('circle', { cx: x(n - 1), cy: y(letzter.anteil), r: 5, fill: '#8BE04A', stroke: '#23272E', 'stroke-width': 2 }));
-    svg.appendChild(neu('text', { x: x(n - 1) + 11, y: y(letzter.anteil) + 4, class: 'wert' }, prozent(letzter.anteil)));
-    const faden = neu('line', { y1: R.o, y2: H - R.u, stroke: '#8F98A6', 'stroke-width': 1, visibility: 'hidden' });
-    const punkt = neu('circle', { r: 5, fill: '#8BE04A', stroke: '#23272E', 'stroke-width': 2, visibility: 'hidden' });
-    svg.appendChild(faden);
-    svg.appendChild(punkt);
-    const flaeche = neu('rect', { x: R.l - 12, y: 0, width: B - R.l - R.r + 24, height: H - R.u + 8, fill: 'transparent' });
-    svg.appendChild(flaeche);
-    feld.appendChild(svg);
+    const latest = values[n - 1];
+    svg.appendChild(make('circle', { cx: x(n - 1), cy: y(latest.share), r: 5, fill: '#8BE04A', stroke: '#23272E', 'stroke-width': 2 }));
+    svg.appendChild(make('text', { x: x(n - 1) + 11, y: y(latest.share) + 4, class: 'value' }, percent(latest.share)));
+    const crosshair = make('line', { y1: R.o, y2: H - R.u, stroke: '#8F98A6', 'stroke-width': 1, visibility: 'hidden' });
+    const dot = make('circle', { r: 5, fill: '#8BE04A', stroke: '#23272E', 'stroke-width': 2, visibility: 'hidden' });
+    svg.appendChild(crosshair);
+    svg.appendChild(dot);
+    const hitArea = make('rect', { x: R.l - 12, y: 0, width: B - R.l - R.r + 24, height: H - R.u + 8, fill: 'transparent' });
+    svg.appendChild(hitArea);
+    host.appendChild(svg);
 
-    const tipp = document.createElement('div');
-    tipp.className = 'tipp';
-    tipp.hidden = true;
-    feld.appendChild(tipp);
+    const tooltip = document.createElement('div');
+    tooltip.className = 'tooltip';
+    tooltip.hidden = true;
+    host.appendChild(tooltip);
 
-    let stelle = -1;
-    const zeige = (i) => {
-      stelle = Math.max(0, Math.min(n - 1, i));
-      const w = werte[stelle];
-      const px = x(stelle);
-      faden.setAttribute('x1', px); faden.setAttribute('x2', px); faden.setAttribute('visibility', 'visible');
-      punkt.setAttribute('cx', px); punkt.setAttribute('cy', y(w.anteil)); punkt.setAttribute('visibility', 'visible');
-      tipp.textContent = '';
-      const stark = document.createElement('b');
-      stark.textContent = prozent(w.anteil);
-      tipp.appendChild(stark);
-      tipp.appendChild(document.createTextNode(w.gut + ' von ' + w.von + ' abgelegt, Lauf ' + (stelle + 1)));
-      tipp.appendChild(document.createElement('br'));
-      const t = aufgabe(w.lauf.task_id);
-      tipp.appendChild(document.createTextNode(zeitText(w.lauf.started_at) + ', ' + (t ? t.name : w.lauf.task_id)));
-      tipp.hidden = false;
-      const massstab = feld.clientWidth / B;
-      const breite = tipp.offsetWidth;
-      let links = px * massstab + 14;
-      if (links + breite > feld.clientWidth) links = px * massstab - breite - 14;
-      tipp.style.left = Math.max(0, links) + 'px';
+    let at = -1;
+    const show = (i) => {
+      at = Math.max(0, Math.min(n - 1, i));
+      const w = values[at];
+      const px = x(at);
+      crosshair.setAttribute('x1', px); crosshair.setAttribute('x2', px); crosshair.setAttribute('visibility', 'visible');
+      dot.setAttribute('cx', px); dot.setAttribute('cy', y(w.share)); dot.setAttribute('visibility', 'visible');
+      tooltip.textContent = '';
+      const strong = document.createElement('b');
+      strong.textContent = percent(w.share);
+      tooltip.appendChild(strong);
+      tooltip.appendChild(document.createTextNode(w.good + ' of ' + w.outOf + ' placed, run ' + (at + 1)));
+      tooltip.appendChild(document.createElement('br'));
+      const t = taskById(w.run.task_id);
+      tooltip.appendChild(document.createTextNode(timeText(w.run.started_at) + ', ' + (t ? t.name : w.run.task_id)));
+      tooltip.hidden = false;
+      const ratio = host.clientWidth / B;
+      const widthPx = tooltip.offsetWidth;
+      let leftPx = px * ratio + 14;
+      if (leftPx + widthPx > host.clientWidth) leftPx = px * ratio - widthPx - 14;
+      tooltip.style.left = Math.max(0, leftPx) + 'px';
     };
-    const verberge = () => { stelle = -1; tipp.hidden = true; faden.setAttribute('visibility', 'hidden'); punkt.setAttribute('visibility', 'hidden'); };
-    const ausZeiger = (ev) => {
-      const kasten = svg.getBoundingClientRect();
-      const px = ((ev.clientX - kasten.left) / kasten.width) * B;
-      zeige(Math.round(((px - R.l) / (B - R.l - R.r)) * (n - 1)));
+    const hide = () => { at = -1; tooltip.hidden = true; crosshair.setAttribute('visibility', 'hidden'); dot.setAttribute('visibility', 'hidden'); };
+    const fromPointer = (ev) => {
+      const bounds = svg.getBoundingClientRect();
+      const px = ((ev.clientX - bounds.left) / bounds.width) * B;
+      show(Math.round(((px - R.l) / (B - R.l - R.r)) * (n - 1)));
     };
-    flaeche.addEventListener('pointermove', ausZeiger);
-    flaeche.addEventListener('pointerdown', ausZeiger);
-    flaeche.addEventListener('pointerleave', verberge);
+    hitArea.addEventListener('pointermove', fromPointer);
+    hitArea.addEventListener('pointerdown', fromPointer);
+    hitArea.addEventListener('pointerleave', hide);
     svg.addEventListener('keydown', (ev) => {
-      if (ev.key === 'ArrowRight') { zeige(stelle < 0 ? n - 1 : stelle + 1); ev.preventDefault(); }
-      else if (ev.key === 'ArrowLeft') { zeige(stelle < 0 ? n - 1 : stelle - 1); ev.preventDefault(); }
-      else if (ev.key === 'Escape') verberge();
+      if (ev.key === 'ArrowRight') { show(at < 0 ? n - 1 : at + 1); ev.preventDefault(); }
+      else if (ev.key === 'ArrowLeft') { show(at < 0 ? n - 1 : at - 1); ev.preventDefault(); }
+      else if (ev.key === 'Escape') hide();
     });
-    svg.addEventListener('blur', verberge);
+    svg.addEventListener('blur', hide);
   }
 
-  function zeichneErgebnisse(auswahl) {
-    const feld = $('ergebnisse');
-    feld.textContent = '';
-    if (!auswahl.length) {
-      feld.innerHTML = '<p class="leer">Noch keine Läufe für diese Auswahl.</p>';
+  function drawOutcomes(selection) {
+    const host = $('outcomes');
+    host.textContent = '';
+    if (!selection.length) {
+      host.innerHTML = '<p class="empty">No runs for this selection yet.</p>';
       return;
     }
-    const arten = ['erfolg', 'fehlgriff', 'abgebrochen', 'stoerung'];
-    const zahl = {};
-    arten.forEach((a) => { zahl[a] = auswahl.filter((l) => l.outcome === a).length; });
-    const gesamt = auswahl.length;
-    const breite = feld.clientWidth || 300;
-    const balken = document.createElement('div');
-    balken.className = 'teilbalken';
-    balken.setAttribute('role', 'img');
-    balken.setAttribute('aria-label', arten.filter((a) => zahl[a]).map((a) => ERGEBNIS[a] + ' ' + zahl[a] + ' (' + prozent(zahl[a] / gesamt) + ')').join(', '));
-    arten.forEach((a) => {
-      if (!zahl[a]) return;
-      const teil = document.createElement('div');
-      teil.dataset.e = a;
-      teil.style.flex = String(zahl[a]);
-      teil.title = ERGEBNIS[a] + ': ' + zahl[a] + ' von ' + gesamt + ' (' + prozent(zahl[a] / gesamt) + ')';
-      if ((zahl[a] / gesamt) * breite >= 56) teil.textContent = prozent(zahl[a] / gesamt);
-      balken.appendChild(teil);
+    const kinds = ['success', 'miss', 'aborted', 'fault'];
+    const num = {};
+    kinds.forEach((a) => { num[a] = selection.filter((l) => l.outcome === a).length; });
+    const total = selection.length;
+    const widthPx = host.clientWidth || 300;
+    const bar = document.createElement('div');
+    bar.className = 'segbar';
+    bar.setAttribute('role', 'img');
+    bar.setAttribute('aria-label', kinds.filter((a) => num[a]).map((a) => OUTCOME_LABEL[a] + ' ' + num[a] + ' (' + percent(num[a] / total) + ')').join(', '));
+    kinds.forEach((a) => {
+      if (!num[a]) return;
+      const part = document.createElement('div');
+      part.dataset.e = a;
+      part.style.flex = String(num[a]);
+      part.title = OUTCOME_LABEL[a] + ': ' + num[a] + ' of ' + total + ' (' + percent(num[a] / total) + ')';
+      if ((num[a] / total) * widthPx >= 56) part.textContent = percent(num[a] / total);
+      bar.appendChild(part);
     });
-    feld.appendChild(balken);
-    const schluessel = document.createElement('div');
-    schluessel.className = 'schluessel';
-    arten.forEach((a) => {
-      if (!zahl[a]) return;
+    host.appendChild(bar);
+    const legendrow = document.createElement('div');
+    legendrow.className = 'legendrow';
+    kinds.forEach((a) => {
+      if (!num[a]) return;
       const s = document.createElement('span');
-      s.innerHTML = '<i class="farbe" data-e="' + a + '"></i><span></span>';
-      s.lastChild.innerHTML = ERGEBNIS[a] + ' <b>' + zahl[a] + '</b>';
-      schluessel.appendChild(s);
+      s.innerHTML = '<i class="tone" data-e="' + a + '"></i><span></span>';
+      s.lastChild.innerHTML = OUTCOME_LABEL[a] + ' <b>' + num[a] + '</b>';
+      legendrow.appendChild(s);
     });
-    feld.appendChild(schluessel);
+    host.appendChild(legendrow);
 
-    if (filterAufgabe !== 'alle') return;
-    const zeilen = aufgaben.map((t) => {
-      const gew = auswahl.filter((l) => l.task_id === t.id && GEWERTET(l.outcome));
-      const gut = gew.filter((l) => l.outcome === 'erfolg').length;
-      return { name: t.name, n: gew.length, gut: gut };
+    if (taskFilter !== 'all') return;
+    const rows = tasks.map((t) => {
+      const ratedRuns = selection.filter((l) => l.task_id === t.id && isRated(l.outcome));
+      const good = ratedRuns.filter((l) => l.outcome === 'success').length;
+      return { name: t.name, n: ratedRuns.length, good: good };
     }).filter((z) => z.n > 0);
-    if (zeilen.length < 2) return;
+    if (rows.length < 2) return;
     const block = document.createElement('div');
-    block.className = 'jeaufgabe';
-    block.innerHTML = '<h2>Erfolgsquote je Aufgabe</h2>';
-    zeilen.forEach((z) => {
-      const reihe = document.createElement('div');
-      reihe.className = 'reihe';
-      reihe.innerHTML = '<div class="name"></div><div class="strich"><i></i><span><b></b> </span></div>';
-      reihe.querySelector('.name').textContent = z.name;
-      reihe.querySelector('i').style.width = 'calc(' + (z.gut / z.n * 100).toFixed(1) + '% - ' + (z.gut / z.n * 118).toFixed(0) + 'px)';
-      reihe.querySelector('b').textContent = prozent(z.gut / z.n);
-      reihe.querySelector('.strich span').appendChild(document.createTextNode(z.gut + ' von ' + z.n));
-      block.appendChild(reihe);
+    block.className = 'pertask';
+    block.innerHTML = '<h2>Success rate per task</h2>';
+    rows.forEach((z) => {
+      const taskrow = document.createElement('div');
+      taskrow.className = 'taskrow';
+      taskrow.innerHTML = '<div class="name"></div><div class="barline"><i></i><span><b></b> </span></div>';
+      taskrow.querySelector('.name').textContent = z.name;
+      taskrow.querySelector('i').style.width = 'calc(' + (z.good / z.n * 100).toFixed(1) + '% - ' + (z.good / z.n * 118).toFixed(0) + 'px)';
+      taskrow.querySelector('b').textContent = percent(z.good / z.n);
+      taskrow.querySelector('.barline span').appendChild(document.createTextNode(z.good + ' of ' + z.n));
+      block.appendChild(taskrow);
     });
-    feld.appendChild(block);
+    host.appendChild(block);
   }
 
-  function zeichneTabelle(auswahl) {
-    const feld = $('tabelle');
-    feld.textContent = '';
-    if (!auswahl.length) {
-      feld.innerHTML = '<p class="leer">Noch keine Läufe. Starte im Bereich Bedienen einen Lauf, dann erscheint er hier.</p>';
+  function drawTable(selection) {
+    const host = $('runtable');
+    host.textContent = '';
+    if (!selection.length) {
+      host.innerHTML = '<p class="empty">No runs yet. Start a run in Operate and it will show up here.</p>';
       return;
     }
-    const tabelle = document.createElement('table');
-    tabelle.innerHTML = '<thead><tr><th>Start</th><th>Aufgabe</th><th class="zahl">Dauer</th><th>Ergebnis</th><th>Bewertung</th></tr></thead>';
-    const rumpf = document.createElement('tbody');
-    auswahl.slice(-10).reverse().forEach((l) => {
-      const t = aufgabe(l.task_id);
+    const runtable = document.createElement('table');
+    runtable.innerHTML = '<thead><tr><th>Start</th><th>Task</th><th class="num">Time</th><th>Outcome</th><th>Rated</th></tr></thead>';
+    const tbodyEl = document.createElement('tbody');
+    selection.slice(-10).reverse().forEach((l) => {
+      const t = taskById(l.task_id);
       const tr = document.createElement('tr');
-      tr.innerHTML = '<td class="zeit"></td><td></td><td class="zahl"></td><td><span class="ergebnis"><i class="marke"></i><span></span></span></td><td></td>';
+      tr.innerHTML = '<td class="time"></td><td></td><td class="num"></td><td><span class="outcome"><i class="marker"></i><span></span></span></td><td></td>';
       const z = tr.children;
-      z[0].textContent = zeitText(l.started_at);
+      z[0].textContent = timeText(l.started_at);
       z[1].textContent = t ? t.name : l.task_id;
-      z[2].textContent = komma(l.duration_s) + ' s';
-      z[3].querySelector('.marke').dataset.e = l.outcome;
-      z[3].querySelector('span span').textContent = ERGEBNIS[l.outcome] || l.outcome;
-      z[4].textContent = l.rated_by === 'automatisch' ? 'automatisch' : l.rated_by === 'manuell' ? 'von Hand' : (GEWERTET(l.outcome) ? 'von Hand' : '–');
-      rumpf.appendChild(tr);
+      z[2].textContent = oneDecimal(l.duration_s) + ' s';
+      z[3].querySelector('.marker').dataset.e = l.outcome;
+      z[3].querySelector('span span').textContent = OUTCOME_LABEL[l.outcome] || l.outcome;
+      z[4].textContent = l.rated_by === 'automatic' ? 'automatic' : l.rated_by === 'manual' ? 'by hand' : (isRated(l.outcome) ? 'by hand' : '–');
+      tbodyEl.appendChild(tr);
     });
-    tabelle.appendChild(rumpf);
-    feld.appendChild(tabelle);
+    runtable.appendChild(tbodyEl);
+    host.appendChild(runtable);
   }
 
-  function zeichneAuswertung() {
-    if (ansicht !== 'auswertung') return;
-    const stand = JSON.stringify([laeufe.length, laeufe.length ? laeufe[laeufe.length - 1].id : '', filterAufgabe, aufgaben.map((t) => t.id), $('plotVerlauf').clientWidth]);
-    if (stand === auswertungStand) return;
-    auswertungStand = stand;
-    if (filterAufgabe !== 'alle' && !aufgabe(filterAufgabe)) filterAufgabe = 'alle';
-    const auswahl = filterAufgabe === 'alle' ? laeufe : laeufe.filter((l) => l.task_id === filterAufgabe);
-    const gewertet = auswahl.filter((l) => GEWERTET(l.outcome));
-    zeichneFilter();
-    zeichneKennzahlen(auswahl, gewertet);
-    zeichneErgebnisse(auswahl);
-    zeichneTabelle(auswahl);
-    zeichneVerlauf(gewertet);
-    $('csvLink').hidden = vorschau;
+  function drawEvaluation() {
+    if (view !== 'evaluation') return;
+    const snapshot = JSON.stringify([runs.length, runs.length ? runs[runs.length - 1].id : '', taskFilter, tasks.map((t) => t.id), $('plotTrend').clientWidth]);
+    if (snapshot === evaluationKey) return;
+    evaluationKey = snapshot;
+    if (taskFilter !== 'all' && !taskById(taskFilter)) taskFilter = 'all';
+    const selection = taskFilter === 'all' ? runs : runs.filter((l) => l.task_id === taskFilter);
+    const rated = selection.filter((l) => isRated(l.outcome));
+    drawFilter();
+    drawKpis(selection, rated);
+    drawOutcomes(selection);
+    drawTable(selection);
+    drawTrend(rated);
+    $('csvLink').hidden = preview;
   }
 
-  // ---------- Bedienung ----------
-  $('btnStart').addEventListener('click', () => { if (gewaehlt) tun(() => api.starten(gewaehlt, betriebsart === 'auto')); });
-  $('btnStopp').addEventListener('click', () => tun(() => api.stoppen()));
-  $('btnJa').addEventListener('click', () => tun(() => api.bewerten(true)));
-  $('btnNein').addEventListener('click', () => tun(() => api.bewerten(false)));
-  $('btnQuit').addEventListener('click', () => tun(() => api.quittieren()));
-  $('artEinzel').addEventListener('click', () => { betriebsart = 'einzel'; zeichne(); });
-  $('artAuto').addEventListener('click', () => { betriebsart = 'auto'; zeichne(); });
-  $('navBedienen').addEventListener('click', () => { ansicht = 'bedienen'; zeichne(); });
-  $('navAuswertung').addEventListener('click', () => { ansicht = 'auswertung'; auswertungStand = ''; zeichne(); ladeLaeufe(); });
-  window.addEventListener('resize', () => zeichneAuswertung());
+  // ---------- Controls ----------
+  $('btnStart').addEventListener('click', () => { if (selected) act(() => api.start(selected, runMode === 'auto')); });
+  $('btnStop').addEventListener('click', () => act(() => api.stop()));
+  $('btnYes').addEventListener('click', () => act(() => api.rate(true)));
+  $('btnNo').addEventListener('click', () => act(() => api.rate(false)));
+  $('btnAck').addEventListener('click', () => act(() => api.acknowledge()));
+  $('modeSingle').addEventListener('click', () => { runMode = 'single'; draw(); });
+  $('modeAuto').addEventListener('click', () => { runMode = 'auto'; draw(); });
+  $('navOperate').addEventListener('click', () => { view = 'operate'; draw(); });
+  $('navEvaluation').addEventListener('click', () => { view = 'evaluation'; evaluationKey = ''; draw(); loadRuns(); });
+  window.addEventListener('resize', () => drawEvaluation());
   if (window.ResizeObserver) {
     new ResizeObserver(() => {
-      const feld = $('plotVerlauf');
-      if (ansicht !== 'auswertung' || !feld.clientWidth) return;
-      if (feld.clientWidth + 'x' + feld.clientHeight !== verlaufMass) zeichneVerlauf(verlaufDaten);
-    }).observe($('plotVerlauf'));
+      const host = $('plotTrend');
+      if (view !== 'evaluation' || !host.clientWidth) return;
+      if (host.clientWidth + 'x' + host.clientHeight !== trendSize) drawTrend(trendData);
+    }).observe($('plotTrend'));
   }
 
-  (async function los() {
+  (async function boot() {
     try {
-      await ladeAufgaben();
+      await loadTasks();
     } catch (e) {
-      // Seite wurde ohne Steuerdienst geöffnet: Vorschau mit Beispieldaten.
-      api = scheinApi();
-      vorschau = true;
-      await ladeAufgaben();
+      // Page was opened without the control service: preview with sample data.
+      api = mockApi();
+      preview = true;
+      await loadTasks();
     }
-    takt();
-    requestAnimationFrame(bild);
+    tick();
+    requestAnimationFrame(animate);
   })();
 })();
 </script>

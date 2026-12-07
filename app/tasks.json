@@ -1,25 +1,25 @@
 [
   {
-    "id": "stanzteil-kiste",
-    "name": "Alu-Stanzteil in die Kiste legen",
+    "id": "stamped-part-box",
+    "name": "Put stamped aluminium part in the box",
     "object": { "shape": "plate", "color": "#AEB8C4" },
-    "target": "kiste",
+    "target": "box",
     "policy_path": null,
     "demo": { "duration_s": 9, "success_rate": 0.85 }
   },
   {
-    "id": "stanzteil-palette",
-    "name": "Alu-Stanzteil auf die Palette legen",
+    "id": "stamped-part-pallet",
+    "name": "Put stamped aluminium part on the pallet",
     "object": { "shape": "plate", "color": "#AEB8C4" },
-    "target": "palette",
+    "target": "pallet",
     "policy_path": null,
     "demo": { "duration_s": 10, "success_rate": 0.75 }
   },
   {
-    "id": "ball-blau",
-    "name": "Testlauf: blauen Ball in die Kiste legen",
+    "id": "blue-ball-box",
+    "name": "Test run: put blue ball in the box",
     "object": { "shape": "ball", "color": "#1764AB" },
-    "target": "kiste",
+    "target": "box",
     "policy_path": null,
     "demo": { "duration_s": 8, "success_rate": 0.85 }
   }
