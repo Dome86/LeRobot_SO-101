@@ -1,0 +1,20 @@
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Operator app: run log and local logo stay on the machine
+app/data/
+app/static/logo.*
+
+# LeRobot outputs: recordings, test images, training runs
+outputs/
+wandb/
+*.onnx
+*.safetensors
+
+# Local settings
+*.env

@@ -1,0 +1,26 @@
+[
+  {
+    "id": "stanzteil-kiste",
+    "name": "Alu-Stanzteil in die Kiste legen",
+    "object": { "shape": "plate", "color": "#AEB8C4" },
+    "target": "kiste",
+    "policy_path": null,
+    "demo": { "duration_s": 9, "success_rate": 0.85 }
+  },
+  {
+    "id": "stanzteil-palette",
+    "name": "Alu-Stanzteil auf die Palette legen",
+    "object": { "shape": "plate", "color": "#AEB8C4" },
+    "target": "palette",
+    "policy_path": null,
+    "demo": { "duration_s": 10, "success_rate": 0.75 }
+  },
+  {
+    "id": "ball-blau",
+    "name": "Testlauf: blauen Ball in die Kiste legen",
+    "object": { "shape": "ball", "color": "#1764AB" },
+    "target": "kiste",
+    "policy_path": null,
+    "demo": { "duration_s": 8, "success_rate": 0.85 }
+  }
+]

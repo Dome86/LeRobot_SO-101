@@ -143,9 +143,14 @@ back to position mode. That clears the counter.
 - `scripts/so101_reset.py` checks all six follower servos for the hidden turn
   and clears it.
 - `scripts/so101_teleop.sh` runs the reset and then starts teleoperation.
+  With `cam` as argument it also starts both cameras and the live viewer.
 
 Run the reset after every new calibration of the follower, and whenever a
 servo runs away from its goal.
+
+Both scripts contain the ports of my servo boards as defaults. Set
+`SO101_FOLLOWER_PORT` and `SO101_LEADER_PORT` to use your own, and
+`SO101_WRIST_CAM` / `SO101_FRONT_CAM` for the camera numbers.
 
 ## Recording, training, running
 
@@ -179,14 +184,14 @@ pip install -r requirements.txt
 
 `ROBOT_MODE=demo` (default) simulates the arm. `ROBOT_MODE=lerobot` is the
 placeholder for the real arm and is not implemented yet. Tasks are defined in
-`app/tasks.json`.
+`app/tasks.json`. The interface itself is in German; details are in
+[`app/README.md`](app/README.md).
 
 ## Repository layout
 
 ```text
 app/                 operator app (FastAPI backend, static frontend, tasks.json)
 scripts/             helper scripts (turn-counter reset, teleoperation start)
-docs/                build notes, measurements, photos
 README.md
 ```
 
@@ -296,4 +301,5 @@ and not all of it will be done.
 
 ## License
 
-Not chosen yet.
+Apache-2.0, see [`LICENSE`](LICENSE). The arm design and LeRobot keep their
+own licenses.

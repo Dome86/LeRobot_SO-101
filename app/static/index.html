@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Maschinenbeschickung">
+<meta name="theme-color" content="#121417">
+<title>POC Maschinenbeschickung</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --grund: #121417;
+    --flaeche: #1A1D22;
+    --karte: #23272E;
+    --karte-hell: #2D323B;
+    --linie: #353B46;
+    --text: #F2F4F7;
+    --leise: #8F98A6;
+    --akzent: #4AA3FF;
+    --gruen: #8BE04A;
+    --gelb: #FFC53D;
+    --rot: #F0412F;
+    --grau: #6B7480;
+    --schrift: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { height: 100%; margin: 0; background: var(--grund); }
+  body {
+    color: var(--text);
+    font-family: var(--schrift);
+    font-size: 16px;
+    line-height: 1.35;
+    -webkit-font-smoothing: antialiased;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    overscroll-behavior: none;
+  }
+  h1, h2, h3, p { margin: 0; font-weight: inherit; }
+  button { font: inherit; color: inherit; }
+
+  .panel {
+    height: 100vh;
+    height: 100dvh;
+    display: grid;
+    grid-template-columns: 78px minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas: "leiste kopf" "leiste inhalt" "leiste bedienung";
+    gap: 16px;
+    padding: calc(env(safe-area-inset-top) + 18px) calc(env(safe-area-inset-right) + 22px) calc(env(safe-area-inset-bottom) + 18px) calc(env(safe-area-inset-left) + 16px);
+  }
+
+  /* Seitenleiste */
+  .leiste { grid-area: leiste; display: flex; flex-direction: column; gap: 8px; padding-top: 2px; }
+  .reiter {
+    display: grid; justify-items: center; gap: 6px;
+    padding: 12px 0 10px;
+    background: transparent; border: 0; border-radius: 18px;
+    color: var(--leise); font-size: 11.5px; font-weight: 500;
+    cursor: pointer;
+  }
+  .reiter svg { width: 26px; height: 26px; }
+  .reiter[aria-current="page"] { background: var(--karte); color: var(--text); }
+  .reiter[aria-current="page"] svg { color: var(--gruen); }
+
+  /* Kopfzeile */
+  .kopf { grid-area: kopf; display: flex; align-items: center; gap: 18px; min-height: 52px; }
+  .kopf h1 { font-size: 24px; font-weight: 600; letter-spacing: -0.01em; }
+  .zustand {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 16px 9px 13px;
+    background: var(--karte); border-radius: 999px;
+    font-size: 15px; font-weight: 600; white-space: nowrap;
+  }
+  .lampe { width: 10px; height: 10px; border-radius: 50%; background: var(--leise); }
+  .lampe[data-farbe="gruen"] { background: var(--gruen); box-shadow: 0 0 0 4px rgba(139, 224, 74, 0.18); animation: puls 1.6s ease-in-out infinite; }
+  .lampe[data-farbe="gelb"] { background: var(--gelb); box-shadow: 0 0 0 4px rgba(255, 197, 61, 0.18); }
+  .lampe[data-farbe="rot"] { background: var(--rot); box-shadow: 0 0 0 4px rgba(240, 65, 47, 0.2); }
+  @keyframes puls { 50% { box-shadow: 0 0 0 8px rgba(139, 224, 74, 0); } }
+  .modus { margin-left: auto; color: var(--leise); font-size: 14px; text-align: right; }
+  .logo { flex: none; height: 52px; padding: 8px 14px; background: #fff; border-radius: 14px; }
+
+  .inhalt { grid-area: inhalt; min-height: 0; }
+  .karte { background: var(--karte); border-radius: 22px; padding: 18px 20px; }
+  .karte h2, .aufgaben h2 { color: var(--leise); font-size: 14px; font-weight: 500; }
+  .kopfzeile { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .kopfzeile a { color: var(--akzent); font-size: 14px; text-decoration: none; }
+  .leer { margin-top: 8px; color: var(--leise); font-size: 15px; max-width: 44ch; }
+
+  /* ---------- Ansicht Bedienen ---------- */
+  .bedienen { display: grid; grid-template-columns: minmax(320px, 39fr) 61fr; gap: 16px; }
+  .aufgaben { display: flex; flex-direction: column; gap: 12px; min-height: 0; overflow-y: auto; }
+  .aufgaben .zeile { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .schalter { display: flex; padding: 3px; background: var(--karte); border-radius: 999px; }
+  .schalter button {
+    padding: 7px 14px; border: 0; border-radius: 999px;
+    background: transparent; color: var(--leise); font-size: 14px; font-weight: 500; cursor: pointer;
+  }
+  .schalter button[aria-pressed="true"] { background: #3A404B; color: var(--text); }
+  .schalter button:disabled { opacity: 0.45; cursor: default; }
+  .kacheln { display: flex; flex-direction: column; gap: 10px; }
+  .kachel {
+    display: grid;
+    grid-template-columns: 52px 1fr auto;
+    grid-template-rows: auto auto;
+    column-gap: 14px; row-gap: 8px;
+    align-items: center;
+    width: 100%;
+    padding: 13px 16px 13px 13px;
+    text-align: left;
+    background: var(--karte);
+    border: 1.5px solid transparent;
+    border-radius: 18px;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .kachel .bild { grid-row: span 2; width: 52px; height: 52px; border-radius: 14px; background: var(--karte-hell); display: grid; place-items: center; }
+  .kachel .bild svg { width: 34px; height: 34px; }
+  .kachel .name { font-size: 17px; font-weight: 600; line-height: 1.2; }
+  .kachel .wert { color: var(--leise); font-size: 14px; }
+  .kachel .balken { grid-column: 2 / 4; height: 5px; background: var(--linie); border-radius: 3px; overflow: hidden; }
+  .kachel .balken i { display: block; height: 100%; background: var(--gruen); border-radius: 3px; }
+  .kachel[aria-pressed="true"] { background: var(--karte-hell); border-color: var(--akzent); }
+  .kachel[aria-pressed="true"] .bild { background: #3A404B; }
+  .kachel:active:not(:disabled) { background: var(--karte-hell); }
+  .kachel:disabled { cursor: default; }
+  .kachel:disabled[aria-pressed="false"] { opacity: 0.4; }
+
+  .bilanz { margin-top: auto; }
+  .zahlen { display: flex; align-items: flex-end; gap: 26px; margin-top: 8px; }
+  .zahlen div { min-width: 0; }
+  .zahlen b { display: block; font-size: 24px; font-weight: 400; line-height: 1.1; white-space: nowrap; }
+  .zahlen .gross b { font-size: 54px; font-weight: 300; letter-spacing: -0.02em; line-height: 1; }
+  .zahlen span { display: block; margin-top: 3px; color: var(--leise); font-size: 13px; }
+  .punkte { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+  .punkte i, .marke { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid var(--leise); flex: none; }
+  .punkte i[data-e="erfolg"], .marke[data-e="erfolg"] { background: var(--gruen); border-color: var(--gruen); }
+  .punkte i[data-e="fehlgriff"], .marke[data-e="fehlgriff"] { background: var(--rot); border-color: var(--rot); border-radius: 3px; }
+  .punkte i[data-e="stoerung"], .marke[data-e="stoerung"] { background: var(--gelb); border-color: var(--gelb); border-radius: 3px; transform: rotate(45deg) scale(0.85); }
+  .legende { margin-top: 7px; color: var(--leise); font-size: 12.5px; }
+  .kurvenfeld { display: flex; gap: 10px; margin-top: 12px; }
+  .kurvenfeld .skala { display: flex; flex-direction: column; justify-content: space-between; color: var(--leise); font-size: 11.5px; line-height: 1; text-align: right; font-variant-numeric: tabular-nums; }
+  .kurve { display: block; flex: 1; min-width: 0; height: 58px; overflow: visible; }
+
+  .zelle { display: flex; flex-direction: column; min-height: 0; padding: 0; overflow: hidden; }
+  .sicht {
+    position: relative; flex: 1; min-height: 0;
+    background-color: var(--flaeche);
+    background-image: radial-gradient(#2F3540 1.3px, transparent 1.7px);
+    background-size: 20px 20px;
+  }
+  .sicht svg, .sicht img { display: block; width: 100%; height: 100%; object-fit: contain; }
+  .sicht img { background: #000; }
+  .chip { padding: 6px 12px; border-radius: 999px; background: rgba(35, 39, 46, 0.92); color: var(--leise); font-size: 13px; white-space: nowrap; }
+  .chip b { color: var(--text); font-weight: 600; }
+  .quelle { position: absolute; left: 16px; top: 14px; }
+  .werte { position: absolute; right: 16px; top: 14px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+  .sim-schrift { font-family: var(--schrift); font-size: 14px; font-weight: 500; fill: #8F98A6; }
+  .ablauf { display: flex; gap: 6px; padding: 16px 20px 18px; }
+  .schritt { min-width: 0; }
+  .schritt .spur { height: 6px; background: var(--linie); border-radius: 3px; overflow: hidden; }
+  .schritt .fuell { height: 100%; width: 0; background: var(--gruen); border-radius: 3px; }
+  .schritt span { display: block; margin-top: 8px; color: var(--leise); font-size: 13px; white-space: nowrap; }
+  .schritt[data-aktiv="1"] span { color: var(--text); font-weight: 600; }
+
+  /* ---------- Ansicht Auswertung ---------- */
+  .auswertung { display: flex; flex-direction: column; gap: 16px; overflow-y: auto; }
+  .filter { display: flex; flex-wrap: wrap; gap: 8px; }
+  .filter button {
+    padding: 9px 16px; border: 1.5px solid transparent; border-radius: 999px;
+    background: var(--karte); color: var(--leise); font-size: 14px; font-weight: 500; cursor: pointer;
+  }
+  .filter button[aria-pressed="true"] { background: var(--karte-hell); border-color: var(--akzent); color: var(--text); }
+  .kennzahlen { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .kennzahl { padding: 16px 20px; }
+  .kennzahl b { display: block; margin-top: 6px; font-size: 32px; font-weight: 400; line-height: 1.1; letter-spacing: -0.01em; white-space: nowrap; }
+  .kennzahl small { display: block; margin-top: 3px; color: var(--leise); font-size: 13px; }
+  .diagramme { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; }
+  .diagramme > .karte { display: flex; flex-direction: column; }
+  .unter { margin-top: 2px; color: var(--leise); font-size: 13px; }
+  .plot { position: relative; margin-top: 12px; flex: 1; min-height: 210px; }
+  .plot svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; outline: none; touch-action: pan-y; }
+  .plot svg:focus-visible { outline: 2px solid var(--akzent); outline-offset: 4px; border-radius: 6px; }
+  .plot text { font-family: var(--schrift); font-size: 12px; fill: #8F98A6; font-variant-numeric: tabular-nums; }
+  .plot text.wert { fill: #F2F4F7; font-size: 13px; font-weight: 600; }
+  .tipp {
+    position: absolute; top: 0; pointer-events: none; z-index: 2;
+    padding: 9px 12px; border-radius: 12px;
+    background: #0E1013; border: 1px solid var(--linie);
+    font-size: 13px; color: var(--leise); white-space: nowrap;
+  }
+  .tipp b { display: block; color: var(--text); font-size: 17px; font-weight: 600; }
+  .teilbalken { display: flex; gap: 2px; height: 28px; margin-top: 14px; }
+  .teilbalken div { min-width: 0; border-radius: 4px; padding: 0 8px; font-size: 13px; font-weight: 600; line-height: 28px; white-space: nowrap; overflow: visible; }
+  .teilbalken div[data-e="erfolg"] { background: var(--gruen); color: #0B0B0B; }
+  .teilbalken div[data-e="fehlgriff"] { background: var(--rot); color: #fff; }
+  .teilbalken div[data-e="abgebrochen"] { background: var(--grau); color: #fff; }
+  .teilbalken div[data-e="stoerung"] { background: var(--gelb); color: #0B0B0B; }
+  .schluessel { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 12px; font-size: 13px; color: var(--leise); }
+  .schluessel span { display: flex; align-items: center; gap: 7px; }
+  .schluessel b { color: var(--text); font-weight: 600; }
+  .farbe { width: 12px; height: 12px; border-radius: 3px; flex: none; }
+  .farbe[data-e="erfolg"] { background: var(--gruen); }
+  .farbe[data-e="fehlgriff"] { background: var(--rot); }
+  .farbe[data-e="abgebrochen"] { background: var(--grau); }
+  .farbe[data-e="stoerung"] { background: var(--gelb); }
+  .jeaufgabe { margin-top: 20px; }
+  .jeaufgabe h2 { margin-bottom: 10px; }
+  .reihe { display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; padding: 7px 0; }
+  .reihe .name { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .reihe .strich { display: flex; align-items: center; gap: 10px; }
+  .reihe .strich i { display: block; height: 12px; min-width: 2px; background: var(--gruen); border-radius: 0 4px 4px 0; }
+  .reihe .strich span { font-size: 13px; color: var(--leise); white-space: nowrap; }
+  .reihe .strich span b { color: var(--text); font-weight: 600; }
+  table { width: 100%; margin-top: 10px; border-collapse: collapse; font-size: 14px; }
+  th { padding: 8px 12px 8px 0; color: var(--leise); font-weight: 500; font-size: 13px; text-align: left; border-bottom: 1px solid var(--linie); }
+  td { padding: 10px 12px 10px 0; border-bottom: 1px solid #2B3038; white-space: nowrap; }
+  td.zahl, th.zahl { text-align: right; font-variant-numeric: tabular-nums; }
+  td.zeit { font-variant-numeric: tabular-nums; color: var(--leise); }
+  td .ergebnis { display: inline-flex; align-items: center; gap: 8px; }
+  tr:last-child td { border-bottom: 0; }
+
+  /* ---------- Bedienleiste ---------- */
+  .bedienung {
+    grid-area: bedienung;
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px 14px 14px 22px;
+    background: var(--karte); border-radius: 24px;
+  }
+  .meldung { flex: 1; min-width: 0; }
+  .meldung h3 { font-size: 19px; font-weight: 600; line-height: 1.2; }
+  .meldung p { margin-top: 2px; color: var(--leise); font-size: 14px; }
+  .taste {
+    min-height: 64px; padding: 0 28px;
+    font-size: 19px; font-weight: 600;
+    color: var(--text); background: var(--karte-hell);
+    border: 0; border-radius: 18px;
+    cursor: pointer; white-space: nowrap;
+    transition: transform 0.08s, filter 0.15s;
+  }
+  .taste:active:not(:disabled) { transform: scale(0.97); filter: brightness(0.9); }
+  .taste.gruen { color: #10200A; background: var(--gruen); }
+  .taste.stopp { min-width: 170px; font-size: 22px; color: #fff; background: var(--rot); }
+  .taste:disabled { color: #6B7480; background: #2A2E35; cursor: default; }
+  .taste:focus-visible, .kachel:focus-visible, .reiter:focus-visible, .schalter button:focus-visible, .filter button:focus-visible { outline: 3px solid var(--akzent); outline-offset: 3px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lampe[data-farbe="gruen"] { animation: none; }
+    .kachel, .taste { transition: none; }
+  }
+
+  /* Hochformat und kleine Bildschirme */
+  @media (max-width: 800px), (orientation: portrait) {
+    .panel {
+      height: auto; min-height: 100dvh;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto auto auto auto;
+      grid-template-areas: "kopf" "leiste" "inhalt" "bedienung";
+      gap: 14px;
+      padding-left: calc(env(safe-area-inset-left) + 16px);
+      padding-right: calc(env(safe-area-inset-right) + 16px);
+    }
+    .leiste { flex-direction: row; padding: 4px; background: var(--karte); border-radius: 18px; gap: 4px; }
+    .reiter { flex: 1; grid-auto-flow: column; justify-content: center; align-items: center; gap: 8px; padding: 10px 0; font-size: 14px; border-radius: 14px; }
+    .reiter[aria-current="page"] { background: #3A404B; }
+    .reiter svg { width: 20px; height: 20px; }
+    .kopf { flex-wrap: wrap; gap: 10px 14px; }
+    .kopf h1 { font-size: 21px; }
+    .modus { order: 3; margin-left: 0; text-align: left; flex-basis: 100%; }
+    .logo { height: 40px; padding: 7px 12px; margin-left: auto; }
+    .bedienen { grid-template-columns: minmax(0, 1fr); }
+    .zelle { order: -1; }
+    .sicht { flex: none; aspect-ratio: 16 / 10; }
+    .schritt span { font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
+    .aufgaben, .auswertung { overflow: visible; }
+    .bilanz { margin-top: 4px; }
+    .kennzahlen { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .diagramme { grid-template-columns: minmax(0, 1fr); }
+    .tabellenkarte { overflow-x: auto; }
+    .bedienung { position: sticky; bottom: 12px; flex-wrap: wrap; padding: 14px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); }
+    .meldung { flex-basis: 100%; padding: 0 6px 4px; }
+    .taste { flex: 1; padding: 0 14px; }
+    .taste.stopp { min-width: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="panel">
+
+  <nav class="leiste" aria-label="Bereiche">
+    <button class="reiter" id="navBedienen" type="button" aria-current="page">
+      <svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 22h10"/><path d="M10 22v-6"/><path d="M10 16l6-8"/><path d="M16 8l5 3"/><circle cx="10" cy="16" r="1.6"/><circle cx="16" cy="8" r="1.6"/><path d="M21 9v4"/></svg>
+      <span>Bedienen</span>
+    </button>
+    <button class="reiter" id="navAuswertung" type="button">
+      <svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 22h18"/><path d="M7 22v-7"/><path d="M13 22V6"/><path d="M19 22v-11"/></svg>
+      <span>Auswertung</span>
+    </button>
+  </nav>
+
+  <header class="kopf">
+    <h1>POC Maschinenbeschickung</h1>
+    <div class="zustand" role="status" aria-live="polite">
+      <span class="lampe" id="lampe"></span><span id="zustandText">Bereit</span>
+    </div>
+    <div class="modus" id="modus"></div>
+    <img class="logo" alt="" src="logo" onerror="this.remove()">
+  </header>
+
+  <!-- Ansicht: Bedienen -->
+  <div class="inhalt bedienen" id="ansichtBedienen">
+    <section class="aufgaben" aria-label="Aufgaben">
+      <div class="zeile">
+        <h2>Aufgabe wählen</h2>
+        <div class="schalter" role="group" aria-label="Betriebsart">
+          <button type="button" id="artEinzel" aria-pressed="true">Einzellauf</button>
+          <button type="button" id="artAuto" aria-pressed="false">Automatik</button>
+        </div>
+      </div>
+      <div class="kacheln" id="kacheln"></div>
+      <div class="karte bilanz" id="bilanz"></div>
+    </section>
+
+    <section class="karte zelle" aria-label="Blick in die Zelle">
+      <div class="sicht">
+        <svg id="sim" viewBox="0 0 640 400" role="img" aria-label="Simulation des Arms von oben">
+          <line x1="170" y1="150" x2="480" y2="140" stroke="#3A404B" stroke-width="2" stroke-dasharray="3 9" stroke-linecap="round"/>
+          <circle cx="170" cy="150" r="31" fill="rgba(74,163,255,0.07)" stroke="#4AA3FF" stroke-width="1.5" stroke-dasharray="5 6"/>
+          <text x="170" y="100" text-anchor="middle" class="sim-schrift">Aufnahme</text>
+          <g id="ziel"></g>
+          <text id="zielName" x="480" y="74" text-anchor="middle" class="sim-schrift">Kiste</text>
+          <g id="teil"></g>
+          <rect x="280" y="350" width="80" height="44" rx="12" fill="#353B46"/>
+          <line id="glied1" stroke="#E6EAF0" stroke-width="22" stroke-linecap="round"/>
+          <line id="glied2" stroke="#BCC4CF" stroke-width="15" stroke-linecap="round"/>
+          <line id="hand" stroke="#E6EAF0" stroke-width="6" stroke-linecap="round"/>
+          <line id="backe1" stroke="#E6EAF0" stroke-width="6" stroke-linecap="round"/>
+          <line id="backe2" stroke="#E6EAF0" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="320" cy="372" r="8" fill="#121417" stroke="#E6EAF0" stroke-width="3"/>
+          <circle id="ellbogen" r="6.5" fill="#121417" stroke="#E6EAF0" stroke-width="3"/>
+        </svg>
+        <img id="kamera" alt="Kamerabild der Zelle" hidden>
+        <div class="chip quelle" id="quelle">Simulation</div>
+        <div class="werte" id="werte" hidden></div>
+      </div>
+      <div class="ablauf" id="ablauf" aria-label="Ablauf des Laufs"></div>
+    </section>
+  </div>
+
+  <!-- Ansicht: Auswertung -->
+  <div class="inhalt auswertung" id="ansichtAuswertung" hidden>
+    <div class="filter" id="filter" role="group" aria-label="Aufgabe filtern"></div>
+    <div class="kennzahlen" id="kennzahlen"></div>
+    <div class="diagramme">
+      <section class="karte">
+        <h2>Erfolgsquote im Verlauf</h2>
+        <p class="unter">Gleitend über die jeweils letzten 10 gewerteten Läufe</p>
+        <div class="plot" id="plotVerlauf"></div>
+      </section>
+      <section class="karte">
+        <h2>Ergebnisse der Läufe</h2>
+        <div id="ergebnisse"></div>
+      </section>
+    </div>
+    <section class="karte tabellenkarte">
+      <div class="kopfzeile"><h2>Letzte Läufe</h2><a href="api/runs.csv" id="csvLink">Protokoll laden</a></div>
+      <div id="tabelle"></div>
+    </section>
+  </div>
+
+  <footer class="bedienung">
+    <div class="meldung">
+      <h3 id="meldungTitel"></h3>
+      <p id="meldungText"></p>
+    </div>
+    <button class="taste gruen" id="btnStart" type="button">Starten</button>
+    <button class="taste gruen" id="btnJa" type="button" hidden>Ja, abgelegt</button>
+    <button class="taste" id="btnNein" type="button" hidden>Nein, Fehlgriff</button>
+    <button class="taste" id="btnQuit" type="button" hidden>Störung quittieren</button>
+    <button class="taste stopp" id="btnStopp" type="button">Stopp</button>
+  </footer>
+
+</div>
+
+<script>
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const GEWERTET = (e) => e === 'erfolg' || e === 'fehlgriff';
+  const ERGEBNIS = { erfolg: 'abgelegt', fehlgriff: 'Fehlgriff', abgebrochen: 'abgebrochen', stoerung: 'Störung' };
+  const ZIEL = {
+    kiste: { name: 'Kiste', frage: 'Liegt das Teil in der Kiste?' },
+    palette: { name: 'Palette', frage: 'Liegt das Teil auf der Palette?' },
+  };
+  const prozent = (anteil) => Math.round(anteil * 100) + ' %';
+  const komma = (zahl) => zahl.toFixed(1).replace('.', ',');
+
+  // ---------- Verbindung zum Steuerdienst ----------
+  async function ruf(pfad, daten) {
+    const opt = { cache: 'no-store' };
+    if (daten !== undefined) {
+      opt.method = 'POST';
+      opt.headers = { 'Content-Type': 'application/json' };
+      opt.body = JSON.stringify(daten);
+    }
+    const ab = new AbortController();
+    const uhr = setTimeout(() => ab.abort(), 2500);
+    try {
+      const r = await fetch(pfad, Object.assign(opt, { signal: ab.signal }));
+      if (!r.ok) {
+        let grund = '';
+        try { grund = (await r.json()).detail; } catch (e) { /* kein JSON */ }
+        const fehler = new Error(grund || 'Fehler ' + r.status);
+        fehler.fachlich = true;
+        throw fehler;
+      }
+      return await r.json();
+    } finally {
+      clearTimeout(uhr);
+    }
+  }
+
+  const echteApi = {
+    aufgaben: () => ruf('api/tasks'),
+    status: () => ruf('api/status'),
+    laeufe: () => ruf('api/runs'),
+    starten: (id, auto) => ruf('api/start', { task_id: id, auto: auto }),
+    stoppen: () => ruf('api/stop', {}),
+    bewerten: (ok) => ruf('api/rate', { success: ok }),
+    quittieren: () => ruf('api/acknowledge', {}),
+  };
+
+  // Vorschau ohne Steuerdienst: dieselbe Logik im Browser, mit Beispieldaten.
+  function scheinApi() {
+    const PAUSE = 1500;
+    const MAX_FEHL = 3;
+    const phasen = [
+      { start: 0, name: 'Anfahren' }, { start: 0.25, name: 'Greifen' }, { start: 0.40, name: 'Transport' },
+      { start: 0.75, name: 'Ablegen' }, { start: 0.90, name: 'Rückfahrt' },
+    ];
+    const liste = [
+      { id: 'stanzteil-kiste', name: 'Alu-Stanzteil in die Kiste legen', object: { shape: 'plate', color: '#AEB8C4' }, target: 'kiste', dauer: 9, quote: 0.85 },
+      { id: 'stanzteil-palette', name: 'Alu-Stanzteil auf die Palette legen', object: { shape: 'plate', color: '#AEB8C4' }, target: 'palette', dauer: 10, quote: 0.75 },
+      { id: 'ball-blau', name: 'Testlauf: blauen Ball in die Kiste legen', object: { shape: 'ball', color: '#1764AB' }, target: 'kiste', dauer: 8, quote: 0.85 },
+    ];
+    const laeufe = [];
+    const iso = (ms) => { const d = new Date(ms - new Date(ms).getTimezoneOffset() * 60000); return d.toISOString().slice(0, 19); };
+    // Beispieldaten: 1 = abgelegt, 0 = Fehlgriff, x = abgebrochen
+    const beispiel = [
+      ['ball-blau', '110111', 'manuell', 8.1], ['stanzteil-kiste', '1011x1101', 'manuell', 9.2],
+      ['stanzteil-kiste', '11110111101111', 'automatisch', 9.0], ['stanzteil-palette', '110100111011', 'automatisch', 10.1],
+    ];
+    let t0 = Date.now() - 55 * 60000;
+    beispiel.forEach((b) => b[1].split('').forEach((z, i) => {
+      t0 += 40000;
+      const ergebnis = z === '1' ? 'erfolg' : z === '0' ? 'fehlgriff' : 'abgebrochen';
+      laeufe.push({
+        id: 'b' + laeufe.length, task_id: b[0], mode: 'vorschau', started_at: iso(t0),
+        duration_s: z === 'x' ? 3.4 : Math.round((b[3] + ((i * 7) % 5 - 2) * 0.1) * 10) / 10,
+        outcome: ergebnis, rated_by: z === 'x' ? null : b[2],
+      });
+    }));
+    let zustand = 'bereit';
+    let lauf = null;
+    let auto = null;
+    let meldung = '';
+    const bilanz = (id) => {
+      const meine = laeufe.filter((l) => l.task_id === id);
+      const gewertet = meine.filter((l) => GEWERTET(l.outcome));
+      const gut = gewertet.filter((l) => l.outcome === 'erfolg').length;
+      return {
+        runs: gewertet.length, successes: gut, rate: gewertet.length ? gut / gewertet.length : null,
+        aborted: meine.filter((l) => l.outcome === 'abgebrochen').length, last: meine.slice(-20).map((l) => l.outcome),
+      };
+    };
+    const neuerLauf = (id) => {
+      const t = liste.find((x) => x.id === id);
+      lauf = { id: id, t0: Date.now(), dauer: t.dauer, hint: Math.random() < t.quote ? 'erfolg' : 'fehlgriff' };
+      zustand = 'laeuft';
+    };
+    const eintragen = (ergebnis, bewertung) => {
+      laeufe.push({
+        id: 'l' + laeufe.length, task_id: lauf.id, mode: 'vorschau', started_at: iso(lauf.t0),
+        duration_s: Math.round((Date.now() - lauf.t0) / 100) / 10, outcome: ergebnis, rated_by: bewertung,
+      });
+      lauf = null;
+    };
+    const stand = () => {
+      const jetzt = Date.now();
+      let p = lauf ? Math.min(1, (jetzt - lauf.t0) / 1000 / lauf.dauer) : 0;
+      if (zustand === 'laeuft' && p >= 1) {
+        if (!auto) {
+          zustand = 'bewerten';
+        } else {
+          const gut = lauf.hint === 'erfolg';
+          eintragen(gut ? 'erfolg' : 'fehlgriff', 'automatisch');
+          auto.count += 1;
+          auto.successes += gut ? 1 : 0;
+          auto.fails_in_row = gut ? 0 : auto.fails_in_row + 1;
+          auto.ende = jetzt;
+          if (auto.fails_in_row >= MAX_FEHL) {
+            meldung = 'Automatik angehalten: ' + MAX_FEHL + ' Fehlgriffe in Folge. ' + auto.successes + ' von ' + auto.count + ' Teilen abgelegt.';
+            auto = null;
+            zustand = 'stoerung';
+          } else {
+            auto.naechster = jetzt + PAUSE;
+            zustand = 'wartet';
+          }
+          p = 0;
+        }
+      } else if (zustand === 'wartet' && jetzt >= auto.naechster) {
+        neuerLauf(auto.task_id);
+        p = 0;
+      }
+      const aktiv = lauf && (zustand === 'laeuft' || zustand === 'bewerten');
+      let phase = null;
+      if (aktiv) phasen.forEach((ph) => { if (p >= ph.start) phase = ph.name; });
+      return {
+        state: zustand, mode: 'vorschau', mode_label: 'Vorschau ohne Steuerdienst, Beispieldaten', cameras: [],
+        task_id: aktiv ? lauf.id : auto ? auto.task_id : null, progress: aktiv ? p : 0, phase: phase,
+        hint: aktiv ? lauf.hint : null, duration_s: aktiv ? lauf.dauer : null, message: meldung,
+        auto: auto ? {
+          count: auto.count, successes: auto.successes, fails_in_row: auto.fails_in_row,
+          cycle_s: auto.count ? Math.round((auto.ende - auto.t0) / auto.count / 100) / 10 : null,
+        } : null,
+        auto_available: true, auto_max_fails: MAX_FEHL,
+      };
+    };
+    return {
+      aufgaben: async () => ({
+        phases: phasen,
+        tasks: liste.map((t) => ({ id: t.id, name: t.name, object: t.object, target: t.target, has_policy: false, stats: bilanz(t.id) })),
+      }),
+      status: async () => stand(),
+      laeufe: async () => ({ runs: laeufe.slice() }),
+      starten: async (id, automatik) => {
+        stand();
+        if (zustand !== 'bereit') return stand();
+        meldung = '';
+        neuerLauf(id);
+        auto = automatik ? { task_id: id, t0: Date.now(), count: 0, successes: 0, fails_in_row: 0, ende: null, naechster: 0 } : null;
+        return stand();
+      },
+      stoppen: async () => {
+        stand();
+        if (zustand === 'laeuft') { eintragen('abgebrochen', null); zustand = 'bereit'; }
+        else if (zustand === 'wartet') { zustand = 'bereit'; }
+        auto = null;
+        return stand();
+      },
+      bewerten: async (ok) => { stand(); if (zustand === 'bewerten') { eintragen(ok ? 'erfolg' : 'fehlgriff', 'manuell'); zustand = 'bereit'; } return stand(); },
+      quittieren: async () => { if (zustand === 'stoerung') { zustand = 'bereit'; meldung = ''; } return stand(); },
+    };
+  }
+
+  // ---------- Zustand der Oberfläche ----------
+  let api = echteApi;
+  let vorschau = false;
+  let aufgaben = [];
+  let phasen = [];
+  let status = null;
+  let statusZeit = 0;
+  let gewaehlt = null;
+  let betriebsart = 'einzel';
+  let ansicht = 'bedienen';
+  let verbunden = true;
+  let hinweis = '';
+  let hinweisUhr = null;
+  let laeufe = [];
+  let filterAufgabe = 'alle';
+  let taktNr = 0;
+  let kachelStand = '';
+  let bilanzStand = '';
+  let auswertungStand = '';
+
+  const aufgabe = (id) => aufgaben.find((t) => t.id === id) || null;
+  const zustand = () => (!verbunden ? 'offline' : status ? status.state : 'bereit');
+  const ziel = (t) => ZIEL[(t && t.target) || 'kiste'] || ZIEL.kiste;
+
+  async function ladeAufgaben() {
+    const daten = await api.aufgaben();
+    aufgaben = daten.tasks;
+    if (!phasen.length) { phasen = daten.phases; baueAblauf(); }
+  }
+  async function ladeLaeufe() {
+    try { laeufe = (await api.laeufe()).runs; } catch (e) { /* alte Daten bleiben stehen */ }
+    zeichneAuswertung();
+  }
+
+  function zeigeHinweis(text) {
+    hinweis = text;
+    clearTimeout(hinweisUhr);
+    hinweisUhr = setTimeout(() => { hinweis = ''; zeichne(); }, 5000);
+  }
+
+  async function tun(aktion) {
+    try {
+      status = await aktion();
+      statusZeit = performance.now();
+      verbunden = true;
+      if (status.state === 'bereit') await ladeAufgaben();
+    } catch (e) {
+      if (e.fachlich) zeigeHinweis(e.message); else verbunden = false;
+    }
+    zeichne();
+    if (ansicht === 'auswertung') ladeLaeufe();
+  }
+
+  async function takt() {
+    taktNr += 1;
+    try {
+      const vorher = status;
+      const neu = await api.status();
+      status = neu;
+      statusZeit = performance.now();
+      if (neu.task_id) gewaehlt = neu.task_id;
+      const zaehlerNeu = neu.auto ? neu.auto.count : -1;
+      const zaehlerAlt = vorher && vorher.auto ? vorher.auto.count : -1;
+      const gewechselt = vorher && vorher.state !== neu.state && (neu.state === 'bereit' || neu.state === 'stoerung');
+      if (!verbunden || gewechselt || zaehlerNeu !== zaehlerAlt) {
+        await ladeAufgaben();
+        if (ansicht === 'auswertung') ladeLaeufe();
+      }
+      verbunden = true;
+    } catch (e) {
+      if (!e.fachlich) verbunden = false;
+    }
+    zeichne();
+    if (ansicht === 'auswertung' && taktNr % 10 === 0) ladeLaeufe();
+    setTimeout(takt, 300);
+  }
+
+  // ---------- Bedienen: Darstellung ----------
+  function teilSymbol(objekt) {
+    if (objekt && objekt.shape === 'plate') {
+      return '<svg viewBox="0 0 44 44" aria-hidden="true"><rect x="3" y="11" width="38" height="22" rx="5" fill="#AEB8C4"/><circle cx="12" cy="22" r="3" fill="#2D323B"/><circle cx="32" cy="22" r="3" fill="#2D323B"/></svg>';
+    }
+    const farbe = (objekt && objekt.color) || '#8F98A6';
+    return '<svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="16" fill="' + farbe + '" stroke="rgba(255,255,255,0.75)" stroke-width="2"/></svg>';
+  }
+
+  function zeichneKacheln() {
+    const gesperrt = zustand() !== 'bereit';
+    const stand = JSON.stringify([aufgaben, gewaehlt, gesperrt]);
+    if (stand === kachelStand) return;
+    kachelStand = stand;
+    const feld = $('kacheln');
+    feld.textContent = '';
+    aufgaben.forEach((t) => {
+      const s = t.stats;
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'kachel';
+      b.disabled = gesperrt;
+      b.setAttribute('aria-pressed', String(t.id === gewaehlt));
+      b.innerHTML = '<span class="bild">' + teilSymbol(t.object) + '</span><span class="name"></span><span class="wert"></span><span class="balken"><i></i></span>';
+      b.querySelector('.name').textContent = t.name;
+      b.querySelector('.wert').textContent = s.runs ? prozent(s.rate) : 'neu';
+      b.querySelector('.balken i').style.width = (s.runs ? Math.round(s.rate * 100) : 0) + '%';
+      b.setAttribute('aria-label', t.name + (s.runs ? ', ' + Math.round(s.rate * 100) + ' Prozent abgelegt' : ', noch kein gewerteter Lauf'));
+      b.addEventListener('click', () => { gewaehlt = t.id; zeichne(); });
+      feld.appendChild(b);
+    });
+  }
+
+  // Kleine Kurve: Erfolgsquote über die letzten gewerteten Läufe.
+  function kurve(letzte) {
+    const gewertet = letzte.filter(GEWERTET);
+    if (gewertet.length < 3) return '';
+    const B = 300;
+    const H = 58;
+    let gut = 0;
+    const punkte = gewertet.map((e, i) => {
+      if (e === 'erfolg') gut += 1;
+      const x = (i / (gewertet.length - 1)) * B;
+      const y = H - 4 - (gut / (i + 1)) * (H - 8);
+      return x.toFixed(1) + ',' + y.toFixed(1);
+    });
+    const ende = punkte[punkte.length - 1].split(',');
+    const linie = (y) => '<line x1="0" y1="' + y + '" x2="' + B + '" y2="' + y + '" stroke="#353B46" stroke-width="1" vector-effect="non-scaling-stroke"/>';
+    return '<div class="kurvenfeld"><div class="skala" aria-hidden="true"><span>100 %</span><span>50 %</span><span>0 %</span></div>'
+      + '<svg class="kurve" viewBox="0 0 ' + B + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="Verlauf der Erfolgsquote über die letzten ' + gewertet.length + ' gewerteten Läufe">'
+      + linie(4) + linie(H / 2) + linie(H - 4)
+      + '<polyline points="' + punkte.join(' ') + '" fill="none" stroke="#8BE04A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>'
+      + '<line x1="' + ende[0] + '" y1="' + ende[1] + '" x2="' + (Number(ende[0]) - 0.01) + '" y2="' + ende[1] + '" stroke="#8BE04A" stroke-width="9" stroke-linecap="round" vector-effect="non-scaling-stroke"/>'
+      + '</svg></div>';
+  }
+
+  function zeichneBilanz() {
+    const t = aufgabe(gewaehlt);
+    const stand = JSON.stringify(t);
+    if (stand === bilanzStand) return;
+    bilanzStand = stand;
+    const feld = $('bilanz');
+    if (!t) {
+      feld.innerHTML = '<h2>Erfolgsquote</h2><p class="leer">Wähle eine Aufgabe, dann steht hier ihre Erfolgsquote.</p>';
+      return;
+    }
+    const s = t.stats;
+    if (!s.last.length) {
+      feld.innerHTML = '<h2>Erfolgsquote</h2><p class="leer">Für diese Aufgabe gibt es noch keinen Lauf. Im Einzellauf gibst du nach jedem Lauf an, ob das Teil abgelegt wurde. Daraus entsteht die Erfolgsquote.</p>';
+      return;
+    }
+    let html = '<h2>Erfolgsquote</h2><div class="zahlen">';
+    html += '<div class="gross"><b>' + (s.runs ? prozent(s.rate) : '–') + '</b></div>';
+    html += '<div><b>' + s.successes + ' / ' + s.runs + '</b><span>abgelegt</span></div>';
+    html += '<div><b>' + s.aborted + '</b><span>abgebrochen</span></div>';
+    html += '</div>';
+    html += '<div class="punkte" aria-hidden="true">' + s.last.map((e) => '<i data-e="' + e + '"></i>').join('') + '</div>';
+    html += '<p class="legende">Letzte ' + s.last.length + (s.last.length === 1 ? ' Lauf' : ' Läufe') + ': Kreis abgelegt, Quadrat Fehlgriff, leer abgebrochen</p>';
+    html += kurve(s.last);
+    feld.innerHTML = html;
+  }
+
+  function zeichneKopf() {
+    const z = zustand();
+    const auto = status && status.auto;
+    const lampe = { bereit: '', laeuft: 'gruen', wartet: 'gruen', bewerten: 'gelb', stoerung: 'rot', offline: 'rot' }[z] || '';
+    let text = { bereit: 'Bereit', laeuft: 'Läuft', wartet: 'Automatik wartet auf Teil', bewerten: 'Wartet auf Bewertung', stoerung: 'Störung', offline: 'Keine Verbindung' }[z] || z;
+    if (z === 'laeuft' && auto) text = 'Automatik läuft';
+    $('lampe').dataset.farbe = lampe;
+    $('zustandText').textContent = text;
+    $('modus').textContent = status ? status.mode_label : '';
+  }
+
+  function zeichneBetriebsart() {
+    const z = zustand();
+    const moeglich = !status || status.auto_available;
+    if (status && status.auto) betriebsart = 'auto';
+    if (!moeglich) betriebsart = 'einzel';
+    $('artEinzel').setAttribute('aria-pressed', String(betriebsart === 'einzel'));
+    $('artAuto').setAttribute('aria-pressed', String(betriebsart === 'auto'));
+    $('artEinzel').disabled = z !== 'bereit';
+    $('artAuto').disabled = z !== 'bereit' || !moeglich;
+  }
+
+  function zeichneWerte() {
+    const auto = status && status.auto;
+    const feld = $('werte');
+    if (!verbunden || !auto) { feld.hidden = true; return; }
+    const max = status.auto_max_fails;
+    feld.hidden = false;
+    feld.innerHTML = '<span class="chip"><b>' + auto.successes + '</b> von ' + auto.count + ' abgelegt</span>'
+      + '<span class="chip">Takt <b>' + (auto.cycle_s ? komma(auto.cycle_s) + ' s' : '–') + '</b></span>'
+      + '<span class="chip"><b>' + auto.fails_in_row + '</b> von ' + max + ' Fehlgriffen in Folge</span>';
+  }
+
+  function zeichneBedienung() {
+    const z = zustand();
+    const t = aufgabe(gewaehlt);
+    const auto = status && status.auto;
+    const max = status ? status.auto_max_fails : 3;
+    let titel = '';
+    let text = '';
+    if (z === 'offline') {
+      titel = 'Keine Verbindung zum Steuerdienst';
+      text = 'Läuft der Rechner, und ist das iPad im selben WLAN?';
+    } else if (z === 'stoerung') {
+      titel = 'Störung';
+      text = (status && status.message) || 'Der Lauf wurde wegen eines Fehlers beendet.';
+    } else if (z === 'bewerten') {
+      titel = ziel(t).frage;
+      text = t ? t.name : '';
+    } else if (z === 'laeuft') {
+      titel = t ? t.name : 'Aufgabe läuft';
+      text = auto ? 'Automatik, Lauf ' + (auto.count + 1) + ': ' + (status.phase || '') : (status.phase || '');
+    } else if (z === 'wartet') {
+      titel = t ? t.name : 'Automatik';
+      text = 'Automatik wartet auf das nächste Teil';
+    } else if (t) {
+      titel = t.name;
+      text = betriebsart === 'auto'
+        ? 'Automatik legt Teile ab, bis du stoppst oder ' + max + ' Fehlgriffe in Folge auftreten'
+        : 'Bereit zum Start';
+    } else {
+      titel = 'Wähle eine Aufgabe';
+      text = ansicht === 'auswertung' ? 'Zum Starten wechselst du in den Bereich Bedienen' : '';
+    }
+    if (hinweis) text = hinweis;
+    $('meldungTitel').textContent = titel;
+    $('meldungText').textContent = text;
+
+    $('btnStart').hidden = !(z === 'bereit' || z === 'offline');
+    $('btnStart').disabled = !(z === 'bereit' && t);
+    $('btnStart').textContent = betriebsart === 'auto' ? 'Automatik starten' : 'Starten';
+    $('btnJa').hidden = $('btnNein').hidden = z !== 'bewerten';
+    $('btnQuit').hidden = z !== 'stoerung';
+  }
+
+  function baueAblauf() {
+    const feld = $('ablauf');
+    feld.textContent = '';
+    phasen.forEach((ph, i) => {
+      const ende = i + 1 < phasen.length ? phasen[i + 1].start : 1;
+      const d = document.createElement('div');
+      d.className = 'schritt';
+      d.style.flex = String(Math.round((ende - ph.start) * 100));
+      d.innerHTML = '<div class="spur"><div class="fuell"></div></div><span></span>';
+      d.querySelector('span').textContent = ph.name;
+      feld.appendChild(d);
+    });
+  }
+
+  function zeichneAblauf(p, aktiv) {
+    const teile = $('ablauf').children;
+    phasen.forEach((ph, i) => {
+      const ende = i + 1 < phasen.length ? phasen[i + 1].start : 1;
+      const anteil = aktiv ? Math.max(0, Math.min(1, (p - ph.start) / (ende - ph.start))) : 0;
+      teile[i].querySelector('.fuell').style.width = (anteil * 100).toFixed(1) + '%';
+      teile[i].dataset.aktiv = aktiv && p >= ph.start && p < ende ? '1' : '0';
+    });
+  }
+
+  function zeichneSicht() {
+    const kameras = (status && status.cameras) || [];
+    const bild = $('kamera');
+    if (kameras.length) {
+      const quelle = 'api/camera/' + encodeURIComponent(kameras[0]);
+      if (bild.getAttribute('src') !== quelle) bild.src = quelle;
+      bild.hidden = false;
+      $('sim').setAttribute('hidden', '');
+      $('quelle').textContent = 'Kamera ' + kameras[0];
+    } else {
+      bild.hidden = true;
+      $('sim').removeAttribute('hidden');
+      $('quelle').textContent = 'Simulation';
+    }
+  }
+
+  function zeichneAnsicht() {
+    $('ansichtBedienen').hidden = ansicht !== 'bedienen';
+    $('ansichtAuswertung').hidden = ansicht !== 'auswertung';
+    if (ansicht === 'bedienen') { $('navBedienen').setAttribute('aria-current', 'page'); $('navAuswertung').removeAttribute('aria-current'); }
+    else { $('navAuswertung').setAttribute('aria-current', 'page'); $('navBedienen').removeAttribute('aria-current'); }
+  }
+
+  function zeichne() {
+    zeichneAnsicht();
+    zeichneKopf();
+    zeichneBetriebsart();
+    zeichneKacheln();
+    zeichneBilanz();
+    zeichneWerte();
+    zeichneBedienung();
+    zeichneSicht();
+  }
+
+  // ---------- Simulation des Arms (Draufsicht) ----------
+  const BASIS = { x: 320, y: 372 };
+  const L1 = 165;
+  const L2 = 150;
+  const RUHE = { x: 320, y: 205 };
+  const AUFNAHME = { x: 170, y: 150 };
+  const ABLAGE = { x: 480, y: 140 };
+  const weich = (t) => t * t * (3 - 2 * t);
+  const zwischen = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+  const grenze = (v) => Math.max(0, Math.min(1, v));
+
+  function greifpunkt(p) {
+    if (p < 0.25) return zwischen(RUHE, AUFNAHME, weich(p / 0.25));
+    if (p < 0.40) return AUFNAHME;
+    if (p < 0.75) return zwischen(AUFNAHME, ABLAGE, weich((p - 0.40) / 0.35));
+    if (p < 0.90) return ABLAGE;
+    return zwischen(ABLAGE, RUHE, weich((p - 0.90) / 0.10));
+  }
+  function oeffnung(p) {
+    if (p < 0.28) return 1;
+    if (p < 0.38) return 1 - (p - 0.28) / 0.10;
+    if (p < 0.78) return 0;
+    if (p < 0.86) return (p - 0.78) / 0.08;
+    return 1;
+  }
+  function setze(el, x1, y1, x2, y2) {
+    el.setAttribute('x1', x1.toFixed(1)); el.setAttribute('y1', y1.toFixed(1));
+    el.setAttribute('x2', x2.toFixed(1)); el.setAttribute('y2', y2.toFixed(1));
+  }
+
+  let zielForm = '';
+  function zeichneZiel(art) {
+    if (art === zielForm) return;
+    zielForm = art;
+    $('zielName').textContent = (ZIEL[art] || ZIEL.kiste).name;
+    if (art === 'palette') {
+      let bretter = '';
+      for (let i = 0; i < 5; i += 1) bretter += '<rect x="' + (422 + i * 24) + '" y="88" width="20" height="104" rx="3" fill="#3A404B"/>';
+      $('ziel').innerHTML = '<rect x="418" y="100" width="124" height="10" rx="2" fill="#2A2F37"/><rect x="418" y="170" width="124" height="10" rx="2" fill="#2A2F37"/>' + bretter
+        + '<rect x="418" y="84" width="124" height="112" rx="6" fill="none" stroke="#AAB3C0" stroke-width="2"/>';
+    } else {
+      $('ziel').innerHTML = '<rect x="425" y="90" width="110" height="100" rx="14" fill="#23272E" stroke="#AAB3C0" stroke-width="2"/><rect x="436" y="101" width="88" height="78" rx="8" fill="#15181C"/>';
+    }
+  }
+
+  let teilForm = '';
+  function zeichneTeil(objekt, ort) {
+    const g = $('teil');
+    const form = JSON.stringify(objekt || {});
+    if (form !== teilForm) {
+      teilForm = form;
+      if (objekt && objekt.shape === 'plate') {
+        g.innerHTML = '<rect x="-23" y="-14" width="46" height="28" rx="5" fill="#AEB8C4" stroke="#1A1D22" stroke-width="1.5"/><circle cx="-12" cy="0" r="3" fill="#1A1D22"/><circle cx="12" cy="0" r="3" fill="#1A1D22"/>';
+      } else if (objekt) {
+        g.innerHTML = '<circle r="14" fill="' + (objekt.color || '#8F98A6') + '" stroke="rgba(255,255,255,0.8)" stroke-width="2"/>';
+      } else {
+        g.innerHTML = '';
+      }
+    }
+    g.setAttribute('transform', 'translate(' + ort.x.toFixed(1) + ' ' + ort.y.toFixed(1) + ')');
+  }
+
+  let anzeige = 0;
+  function bild() {
+    const z = zustand();
+    let soll = 0;
+    if (status && z === 'laeuft') {
+      const dauer = status.duration_s || 8;
+      soll = Math.min(1, status.progress + (performance.now() - statusZeit) / 1000 / dauer);
+    } else if (z === 'bewerten') {
+      soll = 1;
+    }
+    if (z === 'laeuft' && soll >= anzeige) anzeige += (soll - anzeige) * 0.3; else anzeige = soll;
+    const p = anzeige;
+
+    const t = greifpunkt(p);
+    const dx = t.x - BASIS.x;
+    const dy = t.y - BASIS.y;
+    const d = Math.min(Math.hypot(dx, dy), L1 + L2 - 1);
+    const winkel = Math.atan2(dy, dx) - Math.acos(Math.max(-1, Math.min(1, (L1 * L1 + d * d - L2 * L2) / (2 * L1 * d))));
+    const e = { x: BASIS.x + L1 * Math.cos(winkel), y: BASIS.y + L1 * Math.sin(winkel) };
+    const laenge = Math.hypot(t.x - e.x, t.y - e.y) || 1;
+    const r = { x: (t.x - e.x) / laenge, y: (t.y - e.y) / laenge };
+    const n = { x: -r.y, y: r.x };
+    const w = { x: t.x - r.x * 22, y: t.y - r.y * 22 };
+    const spalt = 16 + 10 * oeffnung(p);
+
+    setze($('glied1'), BASIS.x, BASIS.y, e.x, e.y);
+    setze($('glied2'), e.x, e.y, w.x, w.y);
+    setze($('hand'), w.x + n.x * spalt, w.y + n.y * spalt, w.x - n.x * spalt, w.y - n.y * spalt);
+    setze($('backe1'), w.x + n.x * spalt, w.y + n.y * spalt, t.x + r.x * 12 + n.x * spalt, t.y + r.y * 12 + n.y * spalt);
+    setze($('backe2'), w.x - n.x * spalt, w.y - n.y * spalt, t.x + r.x * 12 - n.x * spalt, t.y + r.y * 12 - n.y * spalt);
+    $('ellbogen').setAttribute('cx', e.x.toFixed(1));
+    $('ellbogen').setAttribute('cy', e.y.toFixed(1));
+
+    const aktiv = status && (z === 'laeuft' || z === 'bewerten');
+    const gezeigt = aufgabe(status && status.task_id ? status.task_id : gewaehlt);
+    zeichneZiel((gezeigt && gezeigt.target) || 'kiste');
+    let ort = AUFNAHME;
+    let sichtbar = z !== 'wartet';   // zwischen zwei Automatik-Läufen liegt noch kein Teil bereit
+    if (aktiv && status.hint === 'fehlgriff') {
+      const k = grenze((p - 0.30) / 0.10);
+      ort = { x: AUFNAHME.x + 14 * k, y: AUFNAHME.y + 9 * k };
+    } else if (aktiv && p >= 0.38) {
+      ort = p < 0.82 ? t : ABLAGE;
+    }
+    zeichneTeil(gezeigt && sichtbar ? gezeigt.object : null, ort);
+    zeichneAblauf(p, z === 'laeuft');
+
+    requestAnimationFrame(bild);
+  }
+
+  // ---------- Auswertung ----------
+  function zeitText(isoText) {
+    const d = new Date(isoText);
+    if (isNaN(d)) return isoText;
+    const zwei = (n) => String(n).padStart(2, '0');
+    const heute = new Date();
+    const uhr = zwei(d.getHours()) + ':' + zwei(d.getMinutes()) + ':' + zwei(d.getSeconds());
+    const gleicherTag = d.toDateString() === heute.toDateString();
+    return gleicherTag ? uhr : zwei(d.getDate()) + '.' + zwei(d.getMonth() + 1) + '. ' + uhr;
+  }
+
+  function zeichneFilter() {
+    const feld = $('filter');
+    feld.textContent = '';
+    const knopf = (id, text) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = text;
+      b.setAttribute('aria-pressed', String(filterAufgabe === id));
+      b.addEventListener('click', () => { filterAufgabe = id; auswertungStand = ''; zeichneAuswertung(); });
+      feld.appendChild(b);
+    };
+    knopf('alle', 'Alle Aufgaben');
+    aufgaben.forEach((t) => knopf(t.id, t.name));
+  }
+
+  function zeichneKennzahlen(auswahl, gewertet) {
+    const gut = gewertet.filter((l) => l.outcome === 'erfolg').length;
+    const dauer = gewertet.length ? gewertet.reduce((s, l) => s + l.duration_s, 0) / gewertet.length : null;
+    const automatisch = gewertet.filter((l) => l.rated_by === 'automatisch').length;
+    const abgebrochen = auswahl.filter((l) => l.outcome === 'abgebrochen').length;
+    const stoerung = auswahl.filter((l) => l.outcome === 'stoerung').length;
+    const kacheln = [
+      ['Gewertete Läufe', String(gewertet.length), automatisch + ' automatisch, ' + (gewertet.length - automatisch) + ' von Hand bewertet'],
+      ['Erfolgsquote', gewertet.length ? prozent(gut / gewertet.length) : '–', gut + ' von ' + gewertet.length + ' abgelegt'],
+      ['Dauer je Lauf', dauer === null ? '–' : komma(dauer) + ' s', 'Mittelwert der gewerteten Läufe'],
+      ['Nicht gewertet', String(abgebrochen + stoerung), abgebrochen + ' abgebrochen, ' + stoerung + (stoerung === 1 ? ' Störung' : ' Störungen')],
+    ];
+    const feld = $('kennzahlen');
+    feld.textContent = '';
+    kacheln.forEach((k) => {
+      const d = document.createElement('div');
+      d.className = 'karte kennzahl';
+      d.innerHTML = '<h2></h2><b></b><small></small>';
+      d.querySelector('h2').textContent = k[0];
+      d.querySelector('b').textContent = k[1];
+      d.querySelector('small').textContent = k[2];
+      feld.appendChild(d);
+    });
+  }
+
+  // Liniendiagramm mit Fadenkreuz: gleitende Erfolgsquote über die gewerteten Läufe.
+  let verlaufDaten = [];
+  let verlaufMass = '';
+  function zeichneVerlauf(gewertet) {
+    const feld = $('plotVerlauf');
+    verlaufDaten = gewertet;
+    verlaufMass = feld.clientWidth + 'x' + feld.clientHeight;
+    feld.textContent = '';
+    const n = gewertet.length;
+    if (n < 2) {
+      const p = document.createElement('p');
+      p.className = 'leer';
+      p.textContent = 'Für einen Verlauf braucht es mindestens zwei gewertete Läufe.';
+      feld.appendChild(p);
+      return;
+    }
+    const FENSTER = 10;
+    const werte = gewertet.map((l, i) => {
+      const ab = Math.max(0, i - FENSTER + 1);
+      const teil = gewertet.slice(ab, i + 1);
+      const gut = teil.filter((x) => x.outcome === 'erfolg').length;
+      return { anteil: gut / teil.length, gut: gut, von: teil.length, lauf: l };
+    });
+    const B = Math.max(260, feld.clientWidth);
+    const H = feld.clientHeight || 210;
+    const R = { l: 46, r: 54, o: 10, u: 34 };
+    const x = (i) => R.l + (i / (n - 1)) * (B - R.l - R.r);
+    const y = (a) => R.o + (1 - a) * (H - R.o - R.u);
+    const ns = 'http://www.w3.org/2000/svg';
+    const neu = (name, attrs, text) => {
+      const el = document.createElementNS(ns, name);
+      Object.keys(attrs).forEach((k) => el.setAttribute(k, attrs[k]));
+      if (text !== undefined) el.textContent = text;
+      return el;
+    };
+    const svg = neu('svg', { viewBox: '0 0 ' + B + ' ' + H, role: 'img', tabindex: '0',
+      'aria-label': 'Gleitende Erfolgsquote über ' + n + ' gewertete Läufe, zuletzt ' + prozent(werte[n - 1].anteil) + '. Mit den Pfeiltasten einzelne Läufe ablesen.' });
+    [0, 0.5, 1].forEach((a) => {
+      svg.appendChild(neu('line', { x1: R.l, x2: B - R.r, y1: y(a), y2: y(a), stroke: a === 0 ? '#4A515E' : '#323741', 'stroke-width': 1 }));
+      svg.appendChild(neu('text', { x: R.l - 10, y: y(a) + 4, 'text-anchor': 'end' }, prozent(a)));
+    });
+    const marken = n <= 6 ? werte.map((w, i) => i) : [0, Math.round((n - 1) / 2), n - 1];
+    marken.forEach((i) => svg.appendChild(neu('text', { x: x(i), y: H - 14, 'text-anchor': 'middle' }, String(i + 1))));
+    svg.appendChild(neu('text', { x: B - R.r, y: H, 'text-anchor': 'end' }, 'Nummer des gewerteten Laufs'));
+    svg.appendChild(neu('polyline', { points: werte.map((w, i) => x(i).toFixed(1) + ',' + y(w.anteil).toFixed(1)).join(' '),
+      fill: 'none', stroke: '#8BE04A', 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
+    const letzter = werte[n - 1];
+    svg.appendChild(neu('circle', { cx: x(n - 1), cy: y(letzter.anteil), r: 5, fill: '#8BE04A', stroke: '#23272E', 'stroke-width': 2 }));
+    svg.appendChild(neu('text', { x: x(n - 1) + 11, y: y(letzter.anteil) + 4, class: 'wert' }, prozent(letzter.anteil)));
+    const faden = neu('line', { y1: R.o, y2: H - R.u, stroke: '#8F98A6', 'stroke-width': 1, visibility: 'hidden' });
+    const punkt = neu('circle', { r: 5, fill: '#8BE04A', stroke: '#23272E', 'stroke-width': 2, visibility: 'hidden' });
+    svg.appendChild(faden);
+    svg.appendChild(punkt);
+    const flaeche = neu('rect', { x: R.l - 12, y: 0, width: B - R.l - R.r + 24, height: H - R.u + 8, fill: 'transparent' });
+    svg.appendChild(flaeche);
+    feld.appendChild(svg);
+
+    const tipp = document.createElement('div');
+    tipp.className = 'tipp';
+    tipp.hidden = true;
+    feld.appendChild(tipp);
+
+    let stelle = -1;
+    const zeige = (i) => {
+      stelle = Math.max(0, Math.min(n - 1, i));
+      const w = werte[stelle];
+      const px = x(stelle);
+      faden.setAttribute('x1', px); faden.setAttribute('x2', px); faden.setAttribute('visibility', 'visible');
+      punkt.setAttribute('cx', px); punkt.setAttribute('cy', y(w.anteil)); punkt.setAttribute('visibility', 'visible');
+      tipp.textContent = '';
+      const stark = document.createElement('b');
+      stark.textContent = prozent(w.anteil);
+      tipp.appendChild(stark);
+      tipp.appendChild(document.createTextNode(w.gut + ' von ' + w.von + ' abgelegt, Lauf ' + (stelle + 1)));
+      tipp.appendChild(document.createElement('br'));
+      const t = aufgabe(w.lauf.task_id);
+      tipp.appendChild(document.createTextNode(zeitText(w.lauf.started_at) + ', ' + (t ? t.name : w.lauf.task_id)));
+      tipp.hidden = false;
+      const massstab = feld.clientWidth / B;
+      const breite = tipp.offsetWidth;
+      let links = px * massstab + 14;
+      if (links + breite > feld.clientWidth) links = px * massstab - breite - 14;
+      tipp.style.left = Math.max(0, links) + 'px';
+    };
+    const verberge = () => { stelle = -1; tipp.hidden = true; faden.setAttribute('visibility', 'hidden'); punkt.setAttribute('visibility', 'hidden'); };
+    const ausZeiger = (ev) => {
+      const kasten = svg.getBoundingClientRect();
+      const px = ((ev.clientX - kasten.left) / kasten.width) * B;
+      zeige(Math.round(((px - R.l) / (B - R.l - R.r)) * (n - 1)));
+    };
+    flaeche.addEventListener('pointermove', ausZeiger);
+    flaeche.addEventListener('pointerdown', ausZeiger);
+    flaeche.addEventListener('pointerleave', verberge);
+    svg.addEventListener('keydown', (ev) => {
+      if (ev.key === 'ArrowRight') { zeige(stelle < 0 ? n - 1 : stelle + 1); ev.preventDefault(); }
+      else if (ev.key === 'ArrowLeft') { zeige(stelle < 0 ? n - 1 : stelle - 1); ev.preventDefault(); }
+      else if (ev.key === 'Escape') verberge();
+    });
+    svg.addEventListener('blur', verberge);
+  }
+
+  function zeichneErgebnisse(auswahl) {
+    const feld = $('ergebnisse');
+    feld.textContent = '';
+    if (!auswahl.length) {
+      feld.innerHTML = '<p class="leer">Noch keine Läufe für diese Auswahl.</p>';
+      return;
+    }
+    const arten = ['erfolg', 'fehlgriff', 'abgebrochen', 'stoerung'];
+    const zahl = {};
+    arten.forEach((a) => { zahl[a] = auswahl.filter((l) => l.outcome === a).length; });
+    const gesamt = auswahl.length;
+    const breite = feld.clientWidth || 300;
+    const balken = document.createElement('div');
+    balken.className = 'teilbalken';
+    balken.setAttribute('role', 'img');
+    balken.setAttribute('aria-label', arten.filter((a) => zahl[a]).map((a) => ERGEBNIS[a] + ' ' + zahl[a] + ' (' + prozent(zahl[a] / gesamt) + ')').join(', '));
+    arten.forEach((a) => {
+      if (!zahl[a]) return;
+      const teil = document.createElement('div');
+      teil.dataset.e = a;
+      teil.style.flex = String(zahl[a]);
+      teil.title = ERGEBNIS[a] + ': ' + zahl[a] + ' von ' + gesamt + ' (' + prozent(zahl[a] / gesamt) + ')';
+      if ((zahl[a] / gesamt) * breite >= 56) teil.textContent = prozent(zahl[a] / gesamt);
+      balken.appendChild(teil);
+    });
+    feld.appendChild(balken);
+    const schluessel = document.createElement('div');
+    schluessel.className = 'schluessel';
+    arten.forEach((a) => {
+      if (!zahl[a]) return;
+      const s = document.createElement('span');
+      s.innerHTML = '<i class="farbe" data-e="' + a + '"></i><span></span>';
+      s.lastChild.innerHTML = ERGEBNIS[a] + ' <b>' + zahl[a] + '</b>';
+      schluessel.appendChild(s);
+    });
+    feld.appendChild(schluessel);
+
+    if (filterAufgabe !== 'alle') return;
+    const zeilen = aufgaben.map((t) => {
+      const gew = auswahl.filter((l) => l.task_id === t.id && GEWERTET(l.outcome));
+      const gut = gew.filter((l) => l.outcome === 'erfolg').length;
+      return { name: t.name, n: gew.length, gut: gut };
+    }).filter((z) => z.n > 0);
+    if (zeilen.length < 2) return;
+    const block = document.createElement('div');
+    block.className = 'jeaufgabe';
+    block.innerHTML = '<h2>Erfolgsquote je Aufgabe</h2>';
+    zeilen.forEach((z) => {
+      const reihe = document.createElement('div');
+      reihe.className = 'reihe';
+      reihe.innerHTML = '<div class="name"></div><div class="strich"><i></i><span><b></b> </span></div>';
+      reihe.querySelector('.name').textContent = z.name;
+      reihe.querySelector('i').style.width = 'calc(' + (z.gut / z.n * 100).toFixed(1) + '% - ' + (z.gut / z.n * 118).toFixed(0) + 'px)';
+      reihe.querySelector('b').textContent = prozent(z.gut / z.n);
+      reihe.querySelector('.strich span').appendChild(document.createTextNode(z.gut + ' von ' + z.n));
+      block.appendChild(reihe);
+    });
+    feld.appendChild(block);
+  }
+
+  function zeichneTabelle(auswahl) {
+    const feld = $('tabelle');
+    feld.textContent = '';
+    if (!auswahl.length) {
+      feld.innerHTML = '<p class="leer">Noch keine Läufe. Starte im Bereich Bedienen einen Lauf, dann erscheint er hier.</p>';
+      return;
+    }
+    const tabelle = document.createElement('table');
+    tabelle.innerHTML = '<thead><tr><th>Start</th><th>Aufgabe</th><th class="zahl">Dauer</th><th>Ergebnis</th><th>Bewertung</th></tr></thead>';
+    const rumpf = document.createElement('tbody');
+    auswahl.slice(-10).reverse().forEach((l) => {
+      const t = aufgabe(l.task_id);
+      const tr = document.createElement('tr');
+      tr.innerHTML = '<td class="zeit"></td><td></td><td class="zahl"></td><td><span class="ergebnis"><i class="marke"></i><span></span></span></td><td></td>';
+      const z = tr.children;
+      z[0].textContent = zeitText(l.started_at);
+      z[1].textContent = t ? t.name : l.task_id;
+      z[2].textContent = komma(l.duration_s) + ' s';
+      z[3].querySelector('.marke').dataset.e = l.outcome;
+      z[3].querySelector('span span').textContent = ERGEBNIS[l.outcome] || l.outcome;
+      z[4].textContent = l.rated_by === 'automatisch' ? 'automatisch' : l.rated_by === 'manuell' ? 'von Hand' : (GEWERTET(l.outcome) ? 'von Hand' : '–');
+      rumpf.appendChild(tr);
+    });
+    tabelle.appendChild(rumpf);
+    feld.appendChild(tabelle);
+  }
+
+  function zeichneAuswertung() {
+    if (ansicht !== 'auswertung') return;
+    const stand = JSON.stringify([laeufe.length, laeufe.length ? laeufe[laeufe.length - 1].id : '', filterAufgabe, aufgaben.map((t) => t.id), $('plotVerlauf').clientWidth]);
+    if (stand === auswertungStand) return;
+    auswertungStand = stand;
+    if (filterAufgabe !== 'alle' && !aufgabe(filterAufgabe)) filterAufgabe = 'alle';
+    const auswahl = filterAufgabe === 'alle' ? laeufe : laeufe.filter((l) => l.task_id === filterAufgabe);
+    const gewertet = auswahl.filter((l) => GEWERTET(l.outcome));
+    zeichneFilter();
+    zeichneKennzahlen(auswahl, gewertet);
+    zeichneErgebnisse(auswahl);
+    zeichneTabelle(auswahl);
+    zeichneVerlauf(gewertet);
+    $('csvLink').hidden = vorschau;
+  }
+
+  // ---------- Bedienung ----------
+  $('btnStart').addEventListener('click', () => { if (gewaehlt) tun(() => api.starten(gewaehlt, betriebsart === 'auto')); });
+  $('btnStopp').addEventListener('click', () => tun(() => api.stoppen()));
+  $('btnJa').addEventListener('click', () => tun(() => api.bewerten(true)));
+  $('btnNein').addEventListener('click', () => tun(() => api.bewerten(false)));
+  $('btnQuit').addEventListener('click', () => tun(() => api.quittieren()));
+  $('artEinzel').addEventListener('click', () => { betriebsart = 'einzel'; zeichne(); });
+  $('artAuto').addEventListener('click', () => { betriebsart = 'auto'; zeichne(); });
+  $('navBedienen').addEventListener('click', () => { ansicht = 'bedienen'; zeichne(); });
+  $('navAuswertung').addEventListener('click', () => { ansicht = 'auswertung'; auswertungStand = ''; zeichne(); ladeLaeufe(); });
+  window.addEventListener('resize', () => zeichneAuswertung());
+  if (window.ResizeObserver) {
+    new ResizeObserver(() => {
+      const feld = $('plotVerlauf');
+      if (ansicht !== 'auswertung' || !feld.clientWidth) return;
+      if (feld.clientWidth + 'x' + feld.clientHeight !== verlaufMass) zeichneVerlauf(verlaufDaten);
+    }).observe($('plotVerlauf'));
+  }
+
+  (async function los() {
+    try {
+      await ladeAufgaben();
+    } catch (e) {
+      // Seite wurde ohne Steuerdienst geöffnet: Vorschau mit Beispieldaten.
+      api = scheinApi();
+      vorschau = true;
+      await ladeAufgaben();
+    }
+    takt();
+    requestAnimationFrame(bild);
+  })();
+})();
+</script>
+</body>
+</html>
