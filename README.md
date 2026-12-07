@@ -1,4 +1,4 @@
-# SO-ARM101 – POC Maschinenbeschickung
+# LeRobot SO-101 – stand-alone robot cell
 
 A stand-alone robot cell built from two SO-ARM101 arms, two cameras and a
 learned policy. An operator picks a task on an iPad ("put the part in the

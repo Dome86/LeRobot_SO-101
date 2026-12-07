@@ -1,4 +1,4 @@
-# POC Maschinenbeschickung – operator app (demo mode)
+# Operator app (demo mode)
 
 Operator interface for the SO-ARM101, used from an iPad. At this stage it
 drives a **simulated arm**. The real arm and the trained policy will be
